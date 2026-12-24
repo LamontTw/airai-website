@@ -3,9 +3,9 @@ import { test, expect } from '@playwright/test';
 test.describe('多語言功能測試', () => {
   test.use({ locale: 'zh-TW' });
   for (const [route, heading, announcement] of [
-    ['/', 'AI 產品與數位體驗', '/announcement'],
-    ['/en', 'AI products & digital experiences', '/en/announcement'],
-    ['/ja', 'AIプロダクトとデジタル体験', '/ja/announcement'],
+    ['/', '讓文化知識，走進日常探索。', '/announcement'],
+    ['/en', 'Cultural knowledge. New ways to explore.', '/en/announcement'],
+    ['/ja', '文化の知恵を、日々の探索へ。', '/ja/announcement'],
   ] as const) {
     test(`Studio homepage and archive links: ${route}`, async ({ page }) => {
       await page.goto(route);
@@ -132,13 +132,13 @@ test.describe('explicit homepage language selection', () => {
     await expect(page).toHaveURL('/en');
     await page.getByRole('link', { name: '中', exact: true }).click();
     await expect(page).toHaveURL('/');
-    await expect(page.locator('main h1')).toHaveText('AI 產品與數位體驗');
+    await expect(page.locator('main h1')).toHaveText('讓文化知識，走進日常探索。');
     await page.reload();
-    await expect(page.locator('main h1')).toHaveText('AI 產品與數位體驗');
+    await expect(page.locator('main h1')).toHaveText('讓文化知識，走進日常探索。');
     await page.locator('footer a[href="/privacy"]').click();
     await expect(page).toHaveURL('/privacy');
     await page.goto('/');
-    await expect(page.locator('main h1')).toHaveText('AI 產品與數位體驗');
+    await expect(page.locator('main h1')).toHaveText('讓文化知識，走進日常探索。');
     await page.getByRole('link', { name: '日', exact: true }).click();
     await expect(page).toHaveURL('/ja');
     await page.goto('/');

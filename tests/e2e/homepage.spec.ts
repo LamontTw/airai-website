@@ -1,133 +1,102 @@
-import { test, expect } from '@playwright/test';
+import {test,expect} from '@playwright/test';
 
-const slowNetwork = () => {
-  const c = Object.assign(new EventTarget(), {effectiveType:'3g',downlink:1.4,saveData:false});
-  Object.defineProperty(navigator, 'connection', { configurable:true, value:c });
-};
-test.describe('AIRAI cinematic homepage', () => {
-  test.use({ locale: 'zh-TW' });
+const slowNetwork=()=>Object.defineProperty(navigator,'connection',{configurable:true,value:Object.assign(new EventTarget(),{effectiveType:'3g',downlink:1.4,saveData:false})});
+const fastNetwork=()=>Object.defineProperty(navigator,'connection',{configurable:true,value:Object.assign(new EventTarget(),{effectiveType:'4g',downlink:15,saveData:false})});
+const stage=(page:import('@playwright/test').Page)=>page.getByRole('region',{name:'產品'});
 
-  test('presents two independent full-screen product chapters and contact', async ({ page }) => {
-    await page.goto('/');
-    await expect(page).toHaveTitle(/AIRAI/);
-    await expect(page.locator('main h1')).toContainText('AI 產品與數位體驗');
-    await expect(page.getByRole('heading', { name: 'Ask101 問問' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'TaroTell' })).toBeVisible();
-    await expect(page.locator('a[href="https://ask101.tw/"]')).toHaveCount(1);
-    await expect(page.locator('a[href="https://tarotell.tw/"]')).toHaveCount(1);
-    await expect(page.locator('a[href="https://ask101.tw/divination"]')).toHaveCount(1);
-    await expect(page.locator('a[href="https://tarotell.tw/daily"]')).toHaveCount(1);
-    await expect(page.locator('a[href="mailto:contact@airai.tw"]')).toHaveCount(1);
-    const viewport = page.viewportSize()!;
-    expect(await page.locator('#ask101').evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(viewport.height - 1);
-    await page.getByRole('navigation', { name: '主選單' }).getByRole('link', { name: 'TaroTell', exact: true }).click();
-    await expect(page).toHaveURL(/#tarotell$/);
-  });
-
-  test('preserves support and historical pages', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.getByRole('link', { name: '問問產品支援' })).toHaveAttribute('href','https://ask101.tw/legal/contact');
-    await expect(page.getByRole('link', { name: 'TaroTell 隱私相關聯絡資訊' })).toHaveAttribute('href','https://tarotell.tw/privacy');
-    await page.getByRole('link', { name: '歷史營運公告' }).first().click();
-    await expect(page).toHaveURL('/announcement');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await page.goto('/contact');
-    await expect(page.locator('form')).toHaveCount(0);
-  });
-
-  test('mobile homepage has full-bleed portrait posters and no horizontal overflow', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.addInitScript(slowNetwork);
-    await page.goto('/');
-    await expect(page.locator('main h1')).toContainText('AI 產品與數位體驗');
-    await expect(page.getByRole('heading', { name: 'TaroTell' })).toBeVisible();
-    await expect(page.locator('footer')).toBeVisible();
-    await expect(page.locator('img[src*="ask101-poster"]')).toBeVisible();
-    await expect(page.locator('#tarotell picture')).toHaveCount(0);
-    await expect(page.locator('#ask101 video[data-ambient]')).toHaveCount(0);
-    await page.locator('#ask101').getByRole('button',{name:'播放背景影片'}).click();
-    await expect.poll(() => page.locator('#ask101 video[data-ambient]').evaluate((v: HTMLVideoElement)=>!v.paused && v.videoHeight===1920 && v.currentTime>0)).toBe(true);
-    await page.locator('#tarotell').scrollIntoViewIfNeeded();
-    await expect(page.locator('#tarotell picture img')).toBeVisible();
-    await page.locator('#ask101').scrollIntoViewIfNeeded();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-    expect(await page.locator('#ask101').evaluate(el => el.getBoundingClientRect().width)).toBe(390);
-    await expect(page.locator('#ask101').getByRole('button', { name: /完整放映/ })).toBeInViewport();
-  });
-
-  test('slow desktop loads key art without video; explicit ambient and complete films play on request', async ({ page }) => {
-    await page.addInitScript(slowNetwork);
-    await page.goto('/');
-    const askAmbient = page.locator('video[data-ambient="ask101"]');
-    await expect(page.locator('#ask101 picture img')).toBeVisible();
-    await expect.poll(() => page.locator('#ask101 picture img').evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth >= 1200 && /ask101-poster-v42-wide-(1440|2560)\.avif/.test(img.currentSrc))).toBe(true);
-    await expect(askAmbient).toHaveCount(0);
-    await expect(page.locator('#tarotell picture')).toHaveCount(0);
-    await page.locator('#ask101').getByRole('button',{name:'播放背景影片'}).click();
-    await expect(askAmbient).toHaveCount(1);
-    await expect(askAmbient).toHaveAttribute('src','/videos/ask101-yunkai-v42-hero-wide.mp4');
-    await expect.poll(() => askAmbient.evaluate((video: HTMLVideoElement) => !video.paused && video.muted && video.currentTime > 0)).toBe(true);
-    await expect(page.locator('video[data-ambient="tarotell"]')).toHaveCount(0);
-    await expect(page.locator('video[data-full-film]')).toHaveCount(0);
-    const fullFilms = [
-      ['ask101', 'Ask101 問問 · 完整放映', '/videos/ask101-yunkai-v42-showcase-21s.mp4'],
-      ['tarotell', 'TaroTell · 完整放映', '/videos/tarotell-moon-star-sun-web.mp4'],
-    ] as const;
-    for (const [id, name, src] of fullFilms) {
-      const chapter = page.locator('#' + id);
-      await chapter.getByRole('button', { name, exact: true }).click();
-      const screening = chapter.locator('[data-screening]');
-      await expect(screening).toBeVisible();
-      await expect(screening.locator('video')).toHaveAttribute('src', src);
-      await expect(screening.locator('video')).toHaveAttribute('playsinline', '');
-      await expect(screening.locator('video')).toHaveAttribute('controls', '');
-      await expect(chapter.locator('video[data-ambient]')).toHaveCount(0);
-      const duration = id === 'ask101' ? 21 : 60;
-      await expect.poll(() => screening.locator('video').evaluate((v: HTMLVideoElement, expected) => Math.abs(v.duration-expected),duration)).toBeLessThan(.16);
-      if (id === 'ask101') await expect.poll(() => screening.locator('video').evaluate((v: HTMLVideoElement) => v.videoWidth)).toBe(1920);
-      await expect.poll(() => screening.locator('video').evaluate((v: HTMLVideoElement) => !v.paused && !v.muted && v.currentTime > 0.15)).toBe(true);
-      await screening.getByRole('button', { name: '關閉影片' }).click();
-      await expect(page.locator('video[data-full-film]')).toHaveCount(0);
-      await expect(chapter.getByRole('button', { name, exact: true })).toBeFocused();
-    }
-    await expect.poll(() => askAmbient.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
-    const tarotAmbient = page.locator('video[data-ambient="tarotell"]');
-    await expect(tarotAmbient).toHaveCount(0);
-    await page.locator('#tarotell').getByRole('button',{name:'播放背景影片'}).click();
-    await expect(tarotAmbient).toHaveAttribute('src','/videos/tarotell-ambient-hd-wide.mp4');
-    await expect.poll(() => tarotAmbient.evaluate((video: HTMLVideoElement) => !video.paused && video.muted && video.currentTime > 0)).toBe(true);
-    await page.locator('#tarotell').getByRole('button',{name:'暫停背景影片'}).click();
-    await expect.poll(() => tarotAmbient.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
-  });
-
-  test('native desktop ambient starts after sharp poster, with no showcase prefetch', async ({page}) => {
-    await page.addInitScript(() => {
-      const c = Object.assign(new EventTarget(), {effectiveType:'4g',downlink:12,saveData:false});
-      Object.defineProperty(navigator,'connection',{configurable:true,value:c});
-    });
-    await page.route('**/images/films/ask101-poster-v42-wide*',async route => {
-      await new Promise(r=>setTimeout(r,400));
-      await route.continue();
-    });
-    await page.goto('/',{waitUntil:'domcontentloaded'});
-    const native = page.locator('video[data-ambient="ask101"]');
-    await expect(native).toHaveCount(0);
-    await expect.poll(()=>page.locator('#ask101 picture img').evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>=1200&&/ask101-poster-v42-wide-(1440|2560)\.avif/.test(img.currentSrc))).toBe(true);
-    await expect.poll(()=>native.evaluate((v:HTMLVideoElement)=>v.currentTime>0&&!v.paused&&v.muted)).toBe(true);
-    await expect(native).toHaveAttribute('src','/videos/ask101-yunkai-v42-hero-wide.mp4');
-    await expect(page.locator('video[data-full-film]')).toHaveCount(0);
-    await expect(page.locator('#tarotell picture')).toHaveCount(0);
-    await page.locator('#ask101').getByRole('button',{name:'暫停背景影片'}).click();
-    await expect.poll(()=>native.evaluate((v:HTMLVideoElement)=>v.paused)).toBe(true);
-  });
-
-  test('reduced-motion visitor sees posters and can opt into motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/');
-    await expect(page.locator('video')).toHaveCount(0);
-    await expect(page.locator('#ask101 img')).toBeVisible();
-    await page.locator('#ask101').getByRole('button', { name: '播放背景影片' }).click();
-    await expect(page.locator('video[data-ambient="ask101"]')).toHaveCount(1);
-    await expect.poll(() => page.locator('video[data-ambient="ask101"]').evaluate((v: HTMLVideoElement)=>v.currentTime > 0 && !v.paused)).toBe(true);
-  });
+test.describe('AIRAI startup-oriented product stage',()=>{
+ test.use({locale:'zh-TW'});
+ test('first screen explains AIRAI, both direct entrances, and real proof is one scroll below',async({page})=>{
+   await page.addInitScript(slowNetwork);await page.goto('/');
+   await expect(page.locator('h1')).toHaveText('讓文化知識，走進日常探索。');
+   await expect(page.locator('a[href="https://ask101.tw/"]')).toBeInViewport();
+   await expect(page.locator('a[href="https://tarotell.tw/"]')).toBeInViewport();
+   await expect(page.getByRole('button',{name:'01 Ask101'})).toHaveAttribute('aria-pressed','true');
+   await expect(page.locator('video')).toHaveCount(0);
+   await expect(page.locator('#tarotell picture')).toHaveCount(0);
+   await expect(page.locator('#ask101 picture img')).toBeInViewport();
+   await page.getByRole('link',{name:'認識產品'}).click();
+   await expect(page.locator('#product-details')).toBeInViewport();
+   await expect(page.getByRole('heading',{name:'Ask101 問問'})).toBeVisible();
+   await expect(page.getByRole('heading',{name:'TaroTell',exact:true})).toBeVisible();
+   await expect(page.locator('#product-details img')).toHaveCount(2);
+   await expect(page.locator('a[href="https://ask101.tw/legal/payment"]')).toBeVisible();
+   await expect(page.locator('a[href="https://tarotell.tw/daily"]')).toBeVisible();
+   await expect(page.locator('a[href="https://ask101.tw/legal/business"]')).toBeVisible();
+   await expect(page.locator('a[href="mailto:contact@airai.tw"]')).toBeVisible();
+ });
+ test('desktop tabs, arrow keys and drag switch full-screen backgrounds but preserve brand and CTA',async({page})=>{
+   await page.addInitScript(slowNetwork);await page.goto('/');
+   const rail=page.locator('[aria-label="左右切換產品主視覺"][tabindex="0"]');
+   await page.getByRole('button',{name:'02 TaroTell'}).click();
+   await expect(page.getByRole('button',{name:'02 TaroTell'})).toHaveAttribute('aria-pressed','true');
+   await expect.poll(()=>rail.evaluate(el=>Math.abs(el.scrollLeft-el.clientWidth))).toBeLessThan(2);
+   await expect(page.locator('#tarotell picture img')).toBeInViewport();
+   await expect(page.locator('h1')).toBeInViewport();
+   await expect(page.locator('a[href="https://ask101.tw/"]')).toBeInViewport();
+   await expect(page.locator('a[href="https://tarotell.tw/"]')).toBeInViewport();
+   await rail.focus();await page.keyboard.press('ArrowLeft');
+   await expect.poll(()=>rail.evaluate(el=>el.scrollLeft)).toBeLessThan(2);
+   const vp=page.viewportSize()!;
+   await page.mouse.move(vp.width*.85,vp.height*.45);await page.mouse.down();await page.mouse.move(vp.width*.47,vp.height*.45,{steps:12});await page.mouse.up();
+   await expect.poll(()=>rail.evaluate(el=>Math.abs(el.scrollLeft-el.clientWidth))).toBeLessThan(2);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(vp.width);
+ });
+ test('mobile native horizontal gesture and page-down coexist, sharp distinct portrait, no horizontal document overflow',async({page,context})=>{
+   await page.setViewportSize({width:390,height:844});await page.addInitScript(slowNetwork);await page.goto('/');
+   await expect(page.locator('h1')).toBeInViewport();
+   const rail=page.locator('[aria-label="左右切換產品主視覺"][tabindex="0"]');
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+   const client=await context.newCDPSession(page);
+   await client.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+   // Real horizontal touch gesture inside picture, outside links/tabs.
+   await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:345,y:515}]});
+   for(let i=1;i<=9;i++){
+     await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:345-i*33,y:515}]});
+     await page.waitForTimeout(20);
+   }
+   await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+   await expect.poll(()=>rail.evaluate(el=>Math.abs(el.scrollLeft-el.clientWidth))).toBeLessThan(2);
+   await expect(page.getByRole('button',{name:'02 TaroTell'})).toHaveAttribute('aria-pressed','true');
+   await expect(page.locator('#tarotell img')).toBeInViewport();
+   await expect.poll(()=>page.locator('#tarotell img').evaluate((im:HTMLImageElement)=>im.complete&&im.currentSrc.includes('mobile-'))).toBe(true);
+   await page.getByRole('link',{name:'認識產品'}).click();
+   await expect(page.locator('#product-details')).toBeInViewport();
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(390);
+ });
+ test('fast connection, both silent landscape films autoplay only when active, and pause control stops movement',async({page})=>{
+   await page.addInitScript(fastNetwork);
+   await page.route('**/images/films/ask101-poster-v42-wide-*.avif',async route=>{await new Promise(r=>setTimeout(r,400));await route.continue();});
+   await page.goto('/',{waitUntil:'domcontentloaded'});
+   await expect(page.locator('video')).toHaveCount(0);
+   const ask=page.locator('video[data-ambient="ask101"]');
+   await expect.poll(()=>ask.evaluate((v:HTMLVideoElement)=>v.currentTime>0&&!v.paused&&v.muted&&v.videoWidth===1920),{timeout:10000}).toBe(true);
+   await expect(page.locator('video[data-ambient="tarotell"]')).toHaveCount(0);
+   await expect(page.locator('[data-full-film]')).toHaveCount(0);
+   await page.getByRole('button',{name:'02 TaroTell'}).click();
+   const taro=page.locator('video[data-ambient="tarotell"]');
+   await expect.poll(()=>taro.evaluate((v:HTMLVideoElement)=>v.currentTime>0&&!v.paused&&v.muted&&v.videoWidth===1920),{timeout:10000}).toBe(true);
+   await expect(ask).toHaveCount(0);
+   await expect(taro).toHaveAttribute('src','/videos/tarotell-garden-v5-wide.mp4');
+   await page.getByRole('button',{name:'暫停背景動態'}).click();
+   await expect(page.locator('video')).toHaveCount(0);
+   await page.getByRole('button',{name:'恢復背景動態'}).click();await expect(taro).toHaveCount(1);
+   await page.getByRole('link',{name:'認識產品'}).click();
+   await expect(page.locator('video')).toHaveCount(0);
+ });
+ test('reduced-motion and data-saving show posters without demanding a play action',async({page})=>{
+   await page.emulateMedia({reducedMotion:'reduce'});await page.addInitScript(fastNetwork);await page.goto('/');
+   await expect(page.locator('#ask101 img')).toBeInViewport();await expect(page.locator('video')).toHaveCount(0);
+   await page.getByRole('button',{name:'02 TaroTell'}).click();
+   await expect(page.locator('#tarotell img')).toBeInViewport();await expect(page.locator('video')).toHaveCount(0);
+   await expect(page.getByRole('button',{name:/播放|恢復背景動態/})).toHaveCount(0);
+ });
+ test('support and archives remain real links',async({page})=>{
+   await page.goto('/');
+   await expect(page.getByRole('link',{name:'問問產品支援'})).toHaveAttribute('href','https://ask101.tw/legal/contact');
+   await expect(page.getByRole('link',{name:'TaroTell 隱私相關聯絡資訊'})).toHaveAttribute('href','https://tarotell.tw/privacy');
+   await page.getByRole('link',{name:'歷史營運公告'}).first().click();
+   await expect(page).toHaveURL('/announcement');await expect(page.getByRole('heading',{level:1})).toBeVisible();
+   await page.goto('/contact');await expect(page.locator('form')).toHaveCount(0);
+ });
 });
