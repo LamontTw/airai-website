@@ -116,15 +116,15 @@ export default function StudioHome({ locale = 'zh' }: { locale?: Locale }) {
   const products = [
     {
       id: 'ask101', index: '01', brand: 'Ask101', title: c.askTitle, line: c.askLine, description: c.askDesc,
-      poster: '/images/films/ask101-poster.jpg',
-      ambient: '/videos/ask101-ambient.mp4',
+      poster: '/images/films/ask101-poster-mobile.webp', widePoster: '/images/films/ask101-poster-wide.webp', posterAvif: '/images/films/ask101-poster-mobile.avif', widePosterAvif: '/images/films/ask101-poster-wide.avif', widePosterAvifSmall: '/images/films/ask101-poster-wide-1440.avif',
+      ambient: '/videos/ask101-ambient-hd-mobile.mp4', wideAmbient: '/videos/ask101-ambient-hd-wide.mp4',
       film: '/videos/ask101-yunkai-rain-web.mp4', filmTitle: c.askFilm,
       visit: c.askVisit, url: 'https://ask101.tw/', task: c.askTask, taskUrl: 'https://ask101.tw/divination',
     },
     {
       id: 'tarotell', index: '02', brand: 'TaroTell', title: c.tarotTitle, line: c.tarotLine, description: c.tarotDesc,
-      poster: '/images/films/tarotell-poster.jpg',
-      ambient: '/videos/tarotell-ambient.mp4', wideAmbient: '/videos/tarotell-ambient-wide.mp4',
+      poster: '/images/films/tarotell-poster-mobile.webp', widePoster: '/images/films/tarotell-poster-wide.webp', posterAvif: '/images/films/tarotell-poster-mobile.avif', widePosterAvif: '/images/films/tarotell-poster-wide.avif', widePosterAvifSmall: '/images/films/tarotell-poster-wide-1440.avif',
+      ambient: '/videos/tarotell-ambient-hd-mobile.mp4', wideAmbient: '/videos/tarotell-ambient-hd-wide.mp4',
       film: '/videos/tarotell-moon-star-sun-web.mp4', filmTitle: c.tarotFilm,
       visit: c.tarotVisit, url: 'https://tarotell.tw/', task: c.tarotTask, taskUrl: 'https://tarotell.tw/daily',
     },

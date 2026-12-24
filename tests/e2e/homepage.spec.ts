@@ -38,16 +38,26 @@ test.describe('AIRAI cinematic homepage', () => {
     await expect(page.getByRole('heading', { name: 'TaroTell' })).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
     await expect(page.locator('img[src*="ask101-poster"]')).toBeVisible();
-    await expect(page.locator('img[src*="tarotell-poster"]')).toBeVisible();
+    await expect(page.locator('#tarotell picture')).toHaveCount(0);
+    await expect.poll(() => page.locator('#ask101 video[data-ambient]').evaluate((v: HTMLVideoElement)=>!v.paused && v.videoHeight===1280 && v.currentTime>0)).toBe(true);
+    await page.locator('#tarotell').scrollIntoViewIfNeeded();
+    await expect(page.locator('#tarotell picture img')).toBeVisible();
+    await page.locator('#ask101').scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     expect(await page.locator('#ask101').evaluate(el => el.getBoundingClientRect().width)).toBe(390);
     await expect(page.locator('#ask101').getByRole('button', { name: /完整放映/ })).toBeInViewport();
   });
 
-  test('only the visible ambient film plays, and complete films load on request', async ({ page }) => {
+  test('desktop key art loads without video; explicit ambient and complete films play on request', async ({ page }) => {
     await page.goto('/');
     const askAmbient = page.locator('video[data-ambient="ask101"]');
+    await expect(page.locator('#ask101 picture img')).toBeVisible();
+    await expect.poll(() => page.locator('#ask101 picture img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThanOrEqual(1400);
+    await expect(askAmbient).toHaveCount(0);
+    await expect(page.locator('#tarotell picture')).toHaveCount(0);
+    await page.locator('#ask101').getByRole('button',{name:'播放背景影片'}).click();
     await expect(askAmbient).toHaveCount(1);
+    await expect(askAmbient).toHaveAttribute('src','/videos/ask101-ambient-hd-wide.mp4');
     await expect.poll(() => askAmbient.evaluate((video: HTMLVideoElement) => !video.paused && video.muted && video.currentTime > 0)).toBe(true);
     await expect(page.locator('video[data-ambient="tarotell"]')).toHaveCount(0);
     await expect(page.locator('video[data-full-film]')).toHaveCount(0);
@@ -72,7 +82,9 @@ test.describe('AIRAI cinematic homepage', () => {
     }
     await expect.poll(() => askAmbient.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);
     const tarotAmbient = page.locator('video[data-ambient="tarotell"]');
-    await expect(tarotAmbient).toHaveAttribute('src','/videos/tarotell-ambient-wide.mp4');
+    await expect(tarotAmbient).toHaveCount(0);
+    await page.locator('#tarotell').getByRole('button',{name:'播放背景影片'}).click();
+    await expect(tarotAmbient).toHaveAttribute('src','/videos/tarotell-ambient-hd-wide.mp4');
     await expect.poll(() => tarotAmbient.evaluate((video: HTMLVideoElement) => !video.paused && video.muted && video.currentTime > 0)).toBe(true);
     await page.locator('#tarotell').getByRole('button',{name:'暫停背景影片'}).click();
     await expect.poll(() => tarotAmbient.evaluate((video: HTMLVideoElement) => video.paused)).toBe(true);

@@ -8,7 +8,7 @@ const PlayIcon = () => <svg aria-hidden="true" width="11" height="11" viewBox="0
 
 type Product = {
   id: string; index: string; brand: string; title: string; line: string; description: string;
-  poster: string; ambient: string; wideAmbient?: string; film: string; filmTitle: string;
+  poster: string; widePoster: string; posterAvif?: string; widePosterAvif?: string; widePosterAvifSmall?: string; ambient: string; wideAmbient: string; film: string; filmTitle: string;
   visit: string; url: string; task: string; taskUrl: string;
 };
 type Props = {
@@ -20,10 +20,13 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
   const titleId = useId();
   const section = useRef<HTMLElement>(null);
   const ambientVideo = useRef<HTMLVideoElement>(null);
+  const posterImage = useRef<HTMLImageElement>(null);
   const fullVideo = useRef<HTMLVideoElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const [visible, setVisible] = useState(false);
+  const [near, setNear] = useState(product.index === '01');
+  const [posterReady, setPosterReady] = useState(false);
   const [pageVisible, setPageVisible] = useState(true);
   const [allowMotion, setAllowMotion] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -48,21 +51,38 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
     const observer = new IntersectionObserver((entries) => {
       setVisible(entries[0]?.intersectionRatio >= 0.55);
     }, { threshold: [0, 0.55, 1] });
-    if (section.current) observer.observe(section.current);
+    const nearObserver = new IntersectionObserver(entries => {
+      if ((entries[0]?.intersectionRatio || 0) >= 0.05) {
+        setNear(true);
+        nearObserver.disconnect();
+      }
+    }, { threshold: 0.05 });
+    if (section.current) { observer.observe(section.current); nearObserver.observe(section.current); }
     return () => {
-      observer.disconnect(); motion.removeEventListener('change', updateMotion);
+      observer.disconnect(); nearObserver.disconnect(); motion.removeEventListener('change', updateMotion);
       desktop.removeEventListener('change', updateWide);
       document.removeEventListener('visibilitychange', updatePage);
     };
   }, []);
 
-  const permitted = allowMotion || requestedMotion;
+  // Desktop key art stays crisp by default; the original cropped film is optional.
+  // Portrait screens retain the automatic short film after the poster has painted.
+  const permitted = (allowMotion && !wide) || requestedMotion;
   const shouldPlay = permitted && visible && pageVisible && !paused && !full;
   const ambientSrc = wide && product.wideAmbient ? product.wideAmbient : product.ambient;
 
+  // The high-priority poster paints first. Do not contend with its initial network request.
   useEffect(() => {
-    if (shouldPlay) setLoaded(true);
-  }, [shouldPlay]);
+    if (near && posterImage.current?.complete) setPosterReady(true);
+  }, [near]);
+  useEffect(() => {
+    if (!shouldPlay || (!posterReady && !requestedMotion)) return;
+    let frame2 = 0;
+    const frame1 = requestAnimationFrame(() => {
+      frame2 = requestAnimationFrame(() => setLoaded(true));
+    });
+    return () => { cancelAnimationFrame(frame1); if (frame2) cancelAnimationFrame(frame2); };
+  }, [shouldPlay, posterReady, requestedMotion]);
   useEffect(() => {
     setStarted(false);
   }, [ambientSrc, loaded]);
@@ -100,7 +120,7 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
       return;
     }
     if (!permitted) { setRequestedMotion(true); setPaused(false); }
-    else setPaused(p => !p);
+    else { if (wide && !paused) setStarted(false); setPaused(p => !p); }
   }
 
   return (
@@ -109,8 +129,21 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
       aria-labelledby={titleId} onKeyDown={e => { if (e.key === 'Escape' && full) closeFilm(); }}>
       {/* The poster is always present. Ambient media is silent and only mounted once the chapter enters view. */}
       <div className={styles.cinemaBackdrop} aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={styles.poster} src={product.poster} alt="" loading={product.index === '01' ? 'eager' : 'lazy'} fetchPriority={product.index === '01' ? 'high' : 'low'} />
+        {near && (
+          <picture className={`${styles.posterFrame} ${wide && allowMotion && !started && !full ? styles.posterMotion : ''}`}>
+            {product.widePosterAvif && <source media="(min-width: 900px) and (orientation: landscape)" type="image/avif" srcSet={product.widePosterAvifSmall ? `${product.widePosterAvifSmall} 1440w, ${product.widePosterAvif} 1672w` : product.widePosterAvif} sizes="100vw" />}
+            <source media="(min-width: 900px) and (orientation: landscape)" type="image/webp" srcSet={product.widePoster} />
+            {product.posterAvif && <source type="image/avif" srcSet={product.posterAvif} />}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img ref={posterImage} className={styles.poster} src={product.poster} alt="" loading="eager"
+              fetchPriority={product.index === '01' ? 'high' : 'low'}
+              onLoad={() => setPosterReady(true)} onError={() => setPosterReady(true)} />
+          </picture>
+        )}
+        <noscript>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={styles.poster} src={product.poster} alt="" />
+        </noscript>
         {loaded && permitted && !full && (
           <video ref={ambientVideo} key={ambientSrc} src={ambientSrc}
             className={`${styles.ambientVideo} ${started ? styles.ambientReady : ''}`}
@@ -136,6 +169,7 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
         <div className={styles.filmMeta}>
           <div><p>{product.filmTitle}</p><span>BRAND FILM / {product.index}</span></div>
           <button type="button" className={styles.ambientToggle} aria-label={shouldPlay && !autoplayBlocked ? pauseLabel : playLabel}
+            title={shouldPlay && !autoplayBlocked ? pauseLabel : playLabel}
             onClick={toggleAmbient}>{shouldPlay && !autoplayBlocked ? <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="3" y="2" width="2.8" height="10" rx=".5"/><rect x="8.2" y="2" width="2.8" height="10" rx=".5"/></svg> : <PlayIcon />}</button>
         </div>
       )}
