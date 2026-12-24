@@ -107,3 +107,33 @@
  .footer nav{max-width:100%;}
 }
 @media(prefers-reduced-motion:reduce){.primary,.productVisual{transition:none;}}
+
+/* Keep the product screenshots and links; the films open only on demand. */
+.productMedia { position:relative; }
+.filmTrigger {
+  position:absolute; right:17px; bottom:17px; display:flex; align-items:center; gap:9px;
+  padding:10px 13px; border:1px solid #9bbdfe; border-radius:7px; background:#0a1424ed;
+  color:#fff; font-size:13px; font-weight:700; cursor:pointer; box-shadow:0 6px 20px #0007;
+  max-width:calc(100% - 34px); transition:background .16s ease;
+}
+.filmTrigger:hover { background:#174fa3; }
+.filmTrigger:focus-visible,.filmClose:focus-visible { outline:3px solid #78acff; outline-offset:4px; }
+.playIcon { color:#8cbbff; font-size:15px; line-height:1; }
+.filmDuration { color:#c7d9f2; font-size:11px; font-variant-numeric:tabular-nums; padding-left:3px; }
+.filmDialog {
+  color:#f4f6fb; background:#101927; border:1px solid #34465e; border-radius:12px;
+  margin:auto; padding:12px; width:min(94vw,470px); max-height:94dvh; overflow:auto;
+  box-shadow:0 24px 100px #000a;
+}
+.filmDialog::backdrop { background:#02060ce8; }
+.filmHeader { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:0 3px 10px; }
+.filmHeader h3 { color:#f4f6fb; font-size:14px; font-weight:650; }
+.filmClose { min-width:38px; min-height:38px; background:#26364f; color:#fff; border-radius:6px; font-size:24px; cursor:pointer; line-height:1; }
+.filmBody { display:flex; flex-direction:column; align-items:center; gap:7px; }
+.filmVideo { display:block; width:auto; max-width:100%; height:auto; max-height:calc(94dvh - 110px); aspect-ratio:9/16; object-fit:contain; background:#000; border-radius:6px; }
+.filmFallback { color:#96bfff; font-size:12px; text-decoration:underline; text-underline-offset:3px; }
+@media(max-width:760px) {
+ .filmTrigger { right:12px; bottom:12px; font-size:12px; padding:9px 10px; max-width:calc(100% - 24px); }
+ .filmDialog { width:min(94vw,470px); max-height:94dvh; padding:9px; }
+}
+@media(prefers-reduced-motion:reduce) { .filmTrigger { transition:none; } }

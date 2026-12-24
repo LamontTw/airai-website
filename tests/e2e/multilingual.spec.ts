@@ -13,8 +13,8 @@ test.describe('多語言功能測試', () => {
       await expect(page.locator('a[href="https://ask101.tw/"]')).toHaveCount(2);
       await expect(page.locator('a[href="https://tarotell.tw/"]')).toHaveCount(2);
       await expect(page.locator(`a[href="${announcement}"]`).first()).toBeVisible();
-      await expect(page.locator('a[href="/en"][hreflang="en"]')).toBeVisible();
-      await expect(page.locator('a[href="/ja"][hreflang="ja"]')).toBeVisible();
+      await expect(page.locator('a[href="/en?lang=en"][hreflang="en"]')).toBeVisible();
+      await expect(page.locator('a[href="/ja?lang=ja"][hreflang="ja"]')).toBeVisible();
     });
   }
 
@@ -120,5 +120,30 @@ test.describe('多語言功能測試', () => {
       await expect(page.locator(`footer a[href="${prefix}/privacy"]`)).toBeVisible();
       await expect(page.locator(`footer a[href="${prefix}/terms"]`)).toBeVisible();
     }
+  });
+});
+
+
+test.describe('explicit homepage language selection', () => {
+  test.use({ locale: 'en-US' });
+
+  test('switches to Chinese and preserves it after reload and archive navigation', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL('/en');
+    await page.getByRole('link', { name: '中', exact: true }).click();
+    await expect(page).toHaveURL('/');
+    await expect(page.locator('main h1')).toHaveText('AI 產品與數位體驗');
+    await page.reload();
+    await expect(page.locator('main h1')).toHaveText('AI 產品與數位體驗');
+    await page.locator('footer a[href="/privacy"]').click();
+    await expect(page).toHaveURL('/privacy');
+    await page.goto('/');
+    await expect(page.locator('main h1')).toHaveText('AI 產品與數位體驗');
+    await page.getByRole('link', { name: '日', exact: true }).click();
+    await expect(page).toHaveURL('/ja');
+    await page.goto('/');
+    await expect(page).toHaveURL('/ja');
+    await page.getByRole('link', { name: 'EN', exact: true }).click();
+    await expect(page).toHaveURL('/en');
   });
 });

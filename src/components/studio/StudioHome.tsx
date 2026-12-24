@@ -3,6 +3,7 @@ import Image from 'next/image';
 import type { Metadata } from 'next';
 import { siteConfig } from '@/lib/seo';
 import styles from './studio.module.css';
+import { ProductFilm } from './ProductFilm';
 
 type Locale = 'zh' | 'en' | 'ja';
 
@@ -13,6 +14,7 @@ const copy = {
     navProducts: '產品', navAbout: '關於 AIRAI', navContact: '聯絡',
     headline: 'AI 產品與數位體驗',
     intro: '讓 AI 技術、內容與互動設計，成為可直接體驗的產品。',
+    filmLabel: '觀看品牌影片', filmClose: '關閉影片', filmFallback: '另開影片',
     explore: '探索產品', products: '產品', productsLabel: 'OUR PRODUCTS',
     askTitle: 'Ask101 問問', askCategory: '東方文化與 AI 解讀',
     askDesc: '觀音靈籤、月老靈籤、易經卜卦與籤詩百科，讓文化知識透過互動方式更容易探索。',
@@ -27,8 +29,8 @@ const copy = {
     principleOne: '內容與知識', detailOne: '讓籤詩、牌義與文化內容易於閱讀和探索。',
     principleTwo: '清楚的互動', detailTwo: '以可直接操作的產品流程呈現功能。',
     principleThree: 'AI 使用邊界', detailThree: '各產品提供使用說明及內容限制，供使用者判斷與參考。',
-    contact: '聯絡與支援', contactLead: '產品使用、訂單與資料相關問題，請從各產品的官方頁面查詢。',
-    askSupport: '問問產品支援', tarotSupport: 'TaroTell 隱私與聯絡資訊',
+    contact: '聯絡與支援', contactLead: '如需問問產品支援或 TaroTell 隱私相關資訊，請參考下列官方連結。',
+    askSupport: '問問產品支援', tarotSupport: 'TaroTell 隱私相關聯絡資訊',
     legacyContact: '既有合作與公告聯繫', archive: '歷史營運公告', archiveResources: '歷史知識資源',
     privacy: '網站隱私權政策', terms: '歷史服務條款', footer: 'AI Products & Digital Experiences',
   },
@@ -38,6 +40,7 @@ const copy = {
     navProducts: 'Products', navAbout: 'About AIRAI', navContact: 'Contact',
     headline: 'AI products & digital experiences.',
     intro: 'Bringing AI, content, and interaction design together in products you can experience.',
+    filmLabel: 'Watch brand film', filmClose: 'Close film', filmFallback: 'Open video separately',
     explore: 'Explore products', products: 'Products', productsLabel: 'OUR PRODUCTS',
     askTitle: 'Ask101', askCategory: 'Eastern culture & AI-assisted interpretation',
     askDesc: 'Explore traditional fortune poems, the I Ching, and a searchable cultural knowledge library.',
@@ -52,8 +55,8 @@ const copy = {
     principleOne: 'Content & knowledge', detailOne: 'Make fortune poems, tarot meanings, and cultural content easy to explore.',
     principleTwo: 'Clear interaction', detailTwo: 'Present features through product experiences that can be used directly.',
     principleThree: 'AI boundaries', detailThree: 'Each product explains its use and content limitations so users can make their own judgments.',
-    contact: 'Contact & support', contactLead: 'For product, order, or data-related questions, consult the relevant product’s official pages.',
-    askSupport: 'Ask101 support', tarotSupport: 'TaroTell privacy & contact',
+    contact: 'Contact & support', contactLead: 'For Ask101 product support or TaroTell privacy information, use the official links below.',
+    askSupport: 'Ask101 support', tarotSupport: 'TaroTell privacy information & contact',
     legacyContact: 'Existing engagements & notices', archive: 'Historical service notice', archiveResources: 'Knowledge archive',
     privacy: 'Website privacy policy', terms: 'Historical service terms', footer: 'AI Products & Digital Experiences',
   },
@@ -63,6 +66,7 @@ const copy = {
     navProducts: 'プロダクト', navAbout: 'AIRAIについて', navContact: 'お問い合わせ',
     headline: 'AIプロダクトとデジタル体験',
     intro: 'AI技術、コンテンツ、インタラクションデザインを、実際に体験できるプロダクトへ。',
+    filmLabel: 'ブランド映像を見る', filmClose: '映像を閉じる', filmFallback: '別画面で再生',
     explore: 'プロダクトを見る', products: 'プロダクト', productsLabel: 'OUR PRODUCTS',
     askTitle: 'Ask101', askCategory: '東洋文化とAIによる解釈',
     askDesc: 'おみくじ、易経、籤詩の知識ライブラリを通して東洋文化を探求できます。',
@@ -77,8 +81,8 @@ const copy = {
     principleOne: 'コンテンツと知識', detailOne: '籤詩やカードの意味、文化コンテンツを探求しやすくします。',
     principleTwo: 'わかりやすい操作', detailTwo: '実際に操作できる体験を通じて機能を提示します。',
     principleThree: 'AI利用の範囲', detailThree: '各プロダクトで利用方法やコンテンツの制限を案内します。',
-    contact: 'お問い合わせとサポート', contactLead: '製品の利用、注文、データに関するご質問は、各プロダクトの公式ページをご確認ください。',
-    askSupport: 'Ask101 サポート', tarotSupport: 'TaroTell プライバシーと連絡先',
+    contact: 'お問い合わせとサポート', contactLead: 'Ask101の製品サポート、TaroTellのプライバシー情報は、以下の公式リンクをご確認ください。',
+    askSupport: 'Ask101 サポート', tarotSupport: 'TaroTell プライバシー情報と連絡先',
     legacyContact: '既存のお取引・お知らせ', archive: '過去のサービスに関するお知らせ', archiveResources: 'ナレッジアーカイブ',
     privacy: 'サイトのプライバシーポリシー', terms: '過去のサービス規約', footer: 'AI Products & Digital Experiences',
   },
@@ -115,13 +119,13 @@ export default function StudioHome({ locale = 'zh' }: { locale?: Locale }) {
       title: c.askTitle, category: c.askCategory, desc: c.askDesc,
       image: '/images/products/ask101-home.jpg', width: 1348, height: 926, alt: c.askAlt,
       visit: c.askVisit, url: 'https://ask101.tw/', task: c.askTask, taskUrl: 'https://ask101.tw/divination',
-      domain: 'ask101.tw', index: '01',
+      domain: 'ask101.tw', index: '01', film: '/videos/ask101-yunkai-rain-web.mp4',
     },
     {
       title: c.tarotTitle, category: c.tarotCategory, desc: c.tarotDesc,
       image: '/images/products/tarotell-home.jpg', width: 1353, height: 929, alt: c.tarotAlt,
       visit: c.tarotVisit, url: 'https://tarotell.tw/', task: c.tarotTask, taskUrl: 'https://tarotell.tw/daily',
-      domain: 'tarotell.tw', index: '02',
+      domain: 'tarotell.tw', index: '02', film: '/videos/tarotell-moon-star-sun-web.mp4',
     },
   ];
   return (
@@ -136,7 +140,7 @@ export default function StudioHome({ locale = 'zh' }: { locale?: Locale }) {
           </nav>
           <div className={styles.languages} aria-label="Language">
             {([['zh', '/', '中'], ['en', '/en', 'EN'], ['ja', '/ja', '日']] as const).map(([lang, href, label]) => (
-              <Link key={lang} href={href} hrefLang={lang === 'zh' ? 'zh-TW' : lang} aria-current={lang === locale ? 'page' : undefined}>{label}</Link>
+              <a key={lang} href={href + '?lang=' + lang} hrefLang={lang === 'zh' ? 'zh-TW' : lang} aria-current={lang === locale ? 'page' : undefined}>{label}</a>
             ))}
           </div>
         </header>
@@ -156,10 +160,13 @@ export default function StudioHome({ locale = 'zh' }: { locale?: Locale }) {
           <div className={styles.productGrid}>
             {products.map((product, index) => (
               <article className={styles.product} key={product.domain}>
+                <div className={styles.productMedia}>
                 <a className={styles.productVisual} href={product.url} aria-label={product.visit}>
                   <div className={styles.frameTop}><span className={styles.frameDots} aria-hidden="true">•••</span><span>{product.domain}</span><span className={styles.frameArrow} aria-hidden="true">↗</span></div>
                   <Image src={product.image} alt={product.alt} width={product.width} height={product.height} priority={index === 0} unoptimized sizes="(max-width: 700px) 100vw, 50vw" className={styles.productImage} />
                 </a>
+                  <ProductFilm title={product.title} src={product.film} label={c.filmLabel} closeLabel={c.filmClose} downloadLabel={c.filmFallback} />
+                </div>
                 <div className={styles.productInfo}>
                   <div className={styles.productTitle}><h3>{product.title}</h3><span>{product.index} / PRODUCT</span></div>
                   <p className={styles.category}>{product.category}</p>
