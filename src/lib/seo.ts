@@ -1,12 +1,12 @@
 // SEO配置文件
 export const siteConfig = {
-  name: "AIRAI Studio",
-  title: "AIRAI Studio｜一人 AI 產品工作室",
-  description: "AIRAI Studio 是一人 AI 產品工作室，展示獨立產品與實驗；過往企業顧問、客製服務及知識文章保留作歷史紀錄。",
+  name: "AIRAI",
+  title: "AIRAI｜AI 產品與數位體驗",
+  description: "AIRAI 將 AI 技術、內容與互動設計結合，開發可直接體驗的數位產品。探索問問 Ask101 與 TaroTell。",
   keywords: [
     "AIRAI",
     "智流科技",
-    "獨立產品工作室",
+    "AI 產品",
     "Ask101",
     "TaroTell",
     "AI導入",
@@ -26,7 +26,7 @@ export const siteConfig = {
   ogImage: "/images/logo-full.png",
   twitterHandle: "@airai_tw",
   author: {
-    name: "AIRAI Studio",
+    name: "AIRAI",
     email: "contact@airai.tw",
     url: "https://airai.tw"
   },

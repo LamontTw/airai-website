@@ -3,20 +3,30 @@ import { test, expect } from '@playwright/test';
 test.describe('多語言功能測試', () => {
   test.use({ locale: 'zh-TW' });
   for (const [route, heading, announcement] of [
-    ['/', '把 AI 做成', '/announcement'],
-    ['/en', 'AI that belongs', '/en/announcement'],
-    ['/ja', 'AIを、日常に', '/ja/announcement'],
+    ['/', 'AI 產品與數位體驗', '/announcement'],
+    ['/en', 'AI products & digital experiences', '/en/announcement'],
+    ['/ja', 'AIプロダクトとデジタル体験', '/ja/announcement'],
   ] as const) {
     test(`Studio homepage and archive links: ${route}`, async ({ page }) => {
       await page.goto(route);
       await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
-      await expect(page.locator('a[href="https://ask101.tw"]')).toHaveCount(2);
-      await expect(page.locator('a[href="https://tarotell.tw"]')).toHaveCount(2);
+      await expect(page.locator('a[href="https://ask101.tw/"]')).toHaveCount(2);
+      await expect(page.locator('a[href="https://tarotell.tw/"]')).toHaveCount(2);
       await expect(page.locator(`a[href="${announcement}"]`).first()).toBeVisible();
       await expect(page.locator('a[href="/en"][hreflang="en"]')).toBeVisible();
       await expect(page.locator('a[href="/ja"][hreflang="ja"]')).toBeVisible();
     });
   }
+
+  test('三語首頁與搜尋／分享 metadata 不出現團隊規模或地域定位', async ({ page }) => {
+    const rejected = /一人|獨立產品工作室|個人開發者|台灣・|台灣｜|solo|one[- ]person|independent product studio|Taiwan|独立系|台湾|一人で/i;
+    for (const route of ['/', '/en', '/ja']) {
+      await page.goto(route);
+      const visible = await page.locator('main').innerText();
+      const meta = await page.locator('meta[name="description"], meta[name="keywords"], meta[property^="og:"], meta[name^="twitter:"]').evaluateAll(nodes => nodes.map(n => n.getAttribute('content') || '').join(' '));
+      expect([visible, await page.title(), meta].join(' ')).not.toMatch(rejected);
+    }
+  });
 
   test('英文版子頁面路由應該正確', async ({ page }) => {
     await page.goto('/en/about');
@@ -71,7 +81,7 @@ test.describe('多語言功能測試', () => {
     await page.goto('/');
     await expect(page).toHaveTitle(/AIRAI/);
     const zhDescription = await page.locator('meta[name="description"]').getAttribute('content');
-    expect(zhDescription).toContain('AIRAI Studio');
+    expect(zhDescription).toContain('AIRAI');
     
     // 英文版 SEO
     await page.goto('/en');
@@ -106,7 +116,7 @@ test.describe('多語言功能測試', () => {
   test('footer preserves language-specific archives', async ({ page }) => {
     for (const prefix of ['', '/en', '/ja']) {
       await page.goto(prefix || '/');
-      await expect(page.locator('footer')).toContainText('AIRAI Studio');
+      await expect(page.locator('footer')).toContainText('AIRAI');
       await expect(page.locator(`footer a[href="${prefix}/privacy"]`)).toBeVisible();
       await expect(page.locator(`footer a[href="${prefix}/terms"]`)).toBeVisible();
     }

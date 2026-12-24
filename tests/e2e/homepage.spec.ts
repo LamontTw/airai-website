@@ -1,24 +1,25 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('AIRAI Studio homepage', () => {
+test.describe('AIRAI product homepage', () => {
   test.use({ locale: 'zh-TW' });
 
   test('presents two public products and studio contact', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle(/AIRAI Studio/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('把 AI 做成');
-    await expect(page.getByRole('heading', { name: '問問 Ask101' })).toBeVisible();
+    await expect(page).toHaveTitle(/AIRAI/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('AI 產品與數位體驗');
+    await expect(page.getByRole('heading', { name: 'Ask101 問問' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'TaroTell' })).toBeVisible();
-    await expect(page.locator('a[href="https://ask101.tw"]')).toHaveCount(2);
-    await expect(page.locator('a[href="https://tarotell.tw"]')).toHaveCount(2);
-    await expect(page.locator('a[href="mailto:contact@airai.tw"]')).toHaveCount(2);
+    await expect(page.locator('a[href="https://ask101.tw/"]')).toHaveCount(2);
+    await expect(page.locator('a[href="https://tarotell.tw/"]')).toHaveCount(2);
+    await expect(page.locator('a[href="mailto:contact@airai.tw"]')).toHaveCount(1);
     await page.getByRole('link', { name: '探索產品', exact: true }).first().click();
     await expect(page).toHaveURL(/#products$/);
   });
 
   test('preserves the old closure announcement and no consultation form', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText(/不代表恢復原企業服務/)).toBeVisible();
+    await expect(page.getByRole('link', { name: '問問產品支援' })).toHaveAttribute('href','https://ask101.tw/legal/contact');
+    await expect(page.getByRole('link', { name: 'TaroTell 隱私與聯絡資訊' })).toHaveAttribute('href','https://tarotell.tw/privacy');
     await page.getByRole('link', { name: '歷史營運公告' }).first().click();
     await expect(page).toHaveURL('/announcement');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -32,6 +33,8 @@ test.describe('AIRAI Studio homepage', () => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'TaroTell' })).toBeVisible();
     await expect(page.locator('footer')).toBeVisible();
+    await expect(page.locator('img[src*="ask101-home"]')).toBeVisible();
+    await expect(page.locator('img[src*="tarotell-home"]')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   });
 });
