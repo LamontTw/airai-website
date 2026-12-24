@@ -8,7 +8,7 @@ const PlayIcon = () => <svg aria-hidden="true" width="11" height="11" viewBox="0
 
 type Product = {
   id: string; index: string; brand: string; title: string; line: string; description: string;
-  poster: string; widePoster: string; posterAvif?: string; widePosterAvif?: string; widePosterAvifSmall?: string; ambient: string; wideAmbient: string; film: string; filmTitle: string;
+  poster: string; posterLarge?: string; widePoster: string; posterAvif?: string; posterAvifLarge?: string; widePosterAvif?: string; widePosterAvifSmall?: string; widePosterAvifWidth?: number; matchedPoster?: boolean; screeningAspect?: 'wide' | 'portrait'; ambient: string; wideAmbient: string; film: string; filmTitle: string;
   visit: string; url: string; task: string; taskUrl: string;
 };
 type Props = {
@@ -36,16 +36,27 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [full, setFull] = useState(false);
   const [wide, setWide] = useState(false);
+  const [networkAllowsMotion, setNetworkAllowsMotion] = useState(false);
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const desktop = window.matchMedia('(min-width: 900px) and (orientation: landscape)');
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    const updateMotion = () => setAllowMotion(!motion.matches && !connection?.saveData);
-    const updateWide = () => setWide(desktop.matches);
+    const connection = (navigator as Navigator & { connection?: EventTarget & { saveData?: boolean; effectiveType?: string; downlink?: number } }).connection;
+    const updateMotion = () => {
+      setAllowMotion(!motion.matches && !connection?.saveData);
+      // Unknown connection quality is not a reason to auto-download a mobile video.
+      const type = connection?.effectiveType;
+      const rate = connection?.downlink;
+      const desktopOkay = !type || type === '4g';
+      setNetworkAllowsMotion(desktop.matches
+        ? desktopOkay && (rate === undefined || rate >= 2.5)
+        : type === '4g' && rate !== undefined && rate >= 5);
+    };
+    const updateWide = () => { setWide(desktop.matches); updateMotion(); };
     const updatePage = () => setPageVisible(document.visibilityState === 'visible');
     updateMotion(); updateWide(); updatePage();
     motion.addEventListener('change', updateMotion);
+    connection?.addEventListener('change', updateMotion);
     desktop.addEventListener('change', updateWide);
     document.addEventListener('visibilitychange', updatePage);
     const observer = new IntersectionObserver((entries) => {
@@ -62,12 +73,13 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
       observer.disconnect(); nearObserver.disconnect(); motion.removeEventListener('change', updateMotion);
       desktop.removeEventListener('change', updateWide);
       document.removeEventListener('visibilitychange', updatePage);
+      connection?.removeEventListener('change', updateMotion);
     };
   }, []);
 
-  // Desktop key art stays crisp by default; the original cropped film is optional.
-  // Portrait screens retain the automatic short film after the poster has painted.
-  const permitted = (allowMotion && !wide) || requestedMotion;
+  // Only the native, first-frame-matched Ask101 render is eligible for desktop autoplay.
+  // On mobile it plays automatically only on a known, adequate connection.
+  const permitted = (allowMotion && (product.matchedPoster ? networkAllowsMotion : !wide)) || requestedMotion;
   const shouldPlay = permitted && visible && pageVisible && !paused && !full;
   const ambientSrc = wide && product.wideAmbient ? product.wideAmbient : product.ambient;
 
@@ -78,11 +90,16 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
   useEffect(() => {
     if (!shouldPlay || (!posterReady && !requestedMotion)) return;
     let frame2 = 0;
+    let timer = 0;
     const frame1 = requestAnimationFrame(() => {
-      frame2 = requestAnimationFrame(() => setLoaded(true));
+      frame2 = requestAnimationFrame(() => {
+        // Paint the sharp poster first, then defer automatic native motion.
+        if (product.matchedPoster && !requestedMotion) timer = window.setTimeout(() => setLoaded(true), 750);
+        else setLoaded(true);
+      });
     });
-    return () => { cancelAnimationFrame(frame1); if (frame2) cancelAnimationFrame(frame2); };
-  }, [shouldPlay, posterReady, requestedMotion]);
+    return () => { cancelAnimationFrame(frame1); if (frame2) cancelAnimationFrame(frame2); if (timer) window.clearTimeout(timer); };
+  }, [shouldPlay, posterReady, requestedMotion, product.matchedPoster]);
   useEffect(() => {
     setStarted(false);
   }, [ambientSrc, loaded]);
@@ -130,12 +147,12 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
       {/* The poster is always present. Ambient media is silent and only mounted once the chapter enters view. */}
       <div className={styles.cinemaBackdrop} aria-hidden="true">
         {near && (
-          <picture className={`${styles.posterFrame} ${wide && allowMotion && !started && !full ? styles.posterMotion : ''}`}>
-            {product.widePosterAvif && <source media="(min-width: 900px) and (orientation: landscape)" type="image/avif" srcSet={product.widePosterAvifSmall ? `${product.widePosterAvifSmall} 1440w, ${product.widePosterAvif} 1672w` : product.widePosterAvif} sizes="100vw" />}
+          <picture className={`${styles.posterFrame} ${wide && allowMotion && !product.matchedPoster && !started && !full ? styles.posterMotion : ''}`}>
+            {product.widePosterAvif && <source media="(min-width: 900px) and (orientation: landscape)" type="image/avif" srcSet={product.widePosterAvifSmall ? `${product.widePosterAvifSmall} 1440w, ${product.widePosterAvif} ${product.widePosterAvifWidth || 1672}w` : product.widePosterAvif} sizes="100vw" />}
             <source media="(min-width: 900px) and (orientation: landscape)" type="image/webp" srcSet={product.widePoster} />
-            {product.posterAvif && <source type="image/avif" srcSet={product.posterAvif} />}
+            {product.posterAvif && <source type="image/avif" srcSet={product.posterAvifLarge ? `${product.posterAvif} 720w, ${product.posterAvifLarge} 1080w` : product.posterAvif} sizes="100vw" />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img ref={posterImage} className={styles.poster} src={product.poster} alt="" loading="eager"
+            <img ref={posterImage} className={styles.poster} src={product.poster} srcSet={product.posterLarge ? `${product.poster} 720w, ${product.posterLarge} 1080w` : undefined} sizes={product.posterLarge ? "100vw" : undefined} alt="" loading="eager"
               fetchPriority={product.index === '01' ? 'high' : 'low'}
               onLoad={() => setPosterReady(true)} onError={() => setPosterReady(true)} />
           </picture>
@@ -180,7 +197,7 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
             <button ref={close} type="button" onClick={closeFilm} className={styles.filmClose} aria-label={closeLabel}>× <span>{closeLabel}</span></button>
           </div>
           <video key={product.film} ref={fullVideo} data-full-film={product.id}
-            src={product.film} className={styles.fullVideo} controls autoPlay playsInline preload="metadata" />
+            src={product.film} className={`${styles.fullVideo} ${product.screeningAspect === 'wide' ? styles.fullVideoWide : ''}`} controls autoPlay playsInline preload="metadata" />
           <a href={product.film} target="_blank" rel="noopener noreferrer" className={styles.filmFallback}>{fallbackLabel} <ArrowIcon /></a>
         </div>
       )}

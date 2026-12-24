@@ -13,7 +13,7 @@ const copy = {
     navProducts: '產品', navAbout: '關於 AIRAI', navContact: '聯絡',
     headline: 'AI 產品與數位體驗',
     intro: '讓 AI 技術、內容與互動設計，成為可直接體驗的產品。',
-    filmLabel: '完整放映', filmClose: '關閉影片', filmFallback: '另開影片', filmPause: '暫停背景影片', filmPlay: '播放背景影片', filmSeconds: '60 秒', askLine: '查籤詩・探索易經', tarotLine: '每日抽牌・查閱塔羅牌義', askFilm: '雲開殿', tarotFilm: '月亮、星星、太陽', chapter: '作品',
+    filmLabel: '完整放映', filmClose: '關閉影片', filmFallback: '另開影片', filmPause: '暫停背景影片', filmPlay: '播放背景影片', filmSeconds: '60 秒', askFilmSeconds: '21 秒', askLine: '查籤詩・探索易經', tarotLine: '每日抽牌・查閱塔羅牌義', askFilm: '雲開殿', tarotFilm: '月亮、星星、太陽', chapter: '作品',
     explore: '探索產品', products: '產品', productsLabel: 'OUR PRODUCTS',
     askTitle: 'Ask101 問問', askCategory: '東方文化與 AI 解讀',
     askDesc: '觀音靈籤、月老靈籤、易經卜卦與籤詩百科，讓文化知識透過互動方式更容易探索。',
@@ -39,7 +39,7 @@ const copy = {
     navProducts: 'Products', navAbout: 'About AIRAI', navContact: 'Contact',
     headline: 'AI products & digital experiences.',
     intro: 'Bringing AI, content, and interaction design together in products you can experience.',
-    filmLabel: 'Watch the film', filmClose: 'Close film', filmFallback: 'Open video separately', filmPause: 'Pause background video', filmPlay: 'Play background video', filmSeconds: '60 sec', askLine: 'Fortune poems & the I Ching', tarotLine: 'Daily tarot & card meanings', askFilm: 'Temple of Clearing Clouds', tarotFilm: 'Moon, Stars, Sun', chapter: 'PRODUCT',
+    filmLabel: 'Watch the film', filmClose: 'Close film', filmFallback: 'Open video separately', filmPause: 'Pause background video', filmPlay: 'Play background video', filmSeconds: '60 sec', askFilmSeconds: '21 sec', askLine: 'Fortune poems & the I Ching', tarotLine: 'Daily tarot & card meanings', askFilm: 'Temple of Clearing Clouds', tarotFilm: 'Moon, Stars, Sun', chapter: 'PRODUCT',
     explore: 'Explore products', products: 'Products', productsLabel: 'OUR PRODUCTS',
     askTitle: 'Ask101', askCategory: 'Eastern culture & AI-assisted interpretation',
     askDesc: 'Explore traditional fortune poems, the I Ching, and a searchable cultural knowledge library.',
@@ -65,7 +65,7 @@ const copy = {
     navProducts: 'プロダクト', navAbout: 'AIRAIについて', navContact: 'お問い合わせ',
     headline: 'AIプロダクトとデジタル体験',
     intro: 'AI技術、コンテンツ、インタラクションデザインを、実際に体験できるプロダクトへ。',
-    filmLabel: 'ブランド映像を見る', filmClose: '映像を閉じる', filmFallback: '別画面で再生', filmPause: '背景映像を停止', filmPlay: '背景映像を再生', filmSeconds: '60秒', askLine: '籤詩を調べる・易経を探る', tarotLine: '毎日のタロット・カードの意味', askFilm: '雲開殿', tarotFilm: '月・星・太陽', chapter: '作品',
+    filmLabel: 'ブランド映像を見る', filmClose: '映像を閉じる', filmFallback: '別画面で再生', filmPause: '背景映像を停止', filmPlay: '背景映像を再生', filmSeconds: '60秒', askFilmSeconds: '21秒', askLine: '籤詩を調べる・易経を探る', tarotLine: '毎日のタロット・カードの意味', askFilm: '雲開殿', tarotFilm: '月・星・太陽', chapter: '作品',
     explore: 'プロダクトを見る', products: 'プロダクト', productsLabel: 'OUR PRODUCTS',
     askTitle: 'Ask101', askCategory: '東洋文化とAIによる解釈',
     askDesc: 'おみくじ、易経、籤詩の知識ライブラリを通して東洋文化を探求できます。',
@@ -116,9 +116,9 @@ export default function StudioHome({ locale = 'zh' }: { locale?: Locale }) {
   const products = [
     {
       id: 'ask101', index: '01', brand: 'Ask101', title: c.askTitle, line: c.askLine, description: c.askDesc,
-      poster: '/images/films/ask101-poster-mobile.webp', widePoster: '/images/films/ask101-poster-wide.webp', posterAvif: '/images/films/ask101-poster-mobile.avif', widePosterAvif: '/images/films/ask101-poster-wide.avif', widePosterAvifSmall: '/images/films/ask101-poster-wide-1440.avif',
-      ambient: '/videos/ask101-ambient-hd-mobile.mp4', wideAmbient: '/videos/ask101-ambient-hd-wide.mp4',
-      film: '/videos/ask101-yunkai-rain-web.mp4', filmTitle: c.askFilm,
+      poster: '/images/films/ask101-poster-v42-mobile.webp', posterLarge: '/images/films/ask101-poster-v42-mobile-1080.webp', posterAvifLarge: '/images/films/ask101-poster-v42-mobile-1080.avif', widePoster: '/images/films/ask101-poster-v42-wide.webp', posterAvif: '/images/films/ask101-poster-v42-mobile.avif', widePosterAvif: '/images/films/ask101-poster-v42-wide-2560.avif', widePosterAvifSmall: '/images/films/ask101-poster-v42-wide-1440.avif', widePosterAvifWidth: 2560, matchedPoster: true, screeningAspect: 'wide' as const,
+      ambient: '/videos/ask101-yunkai-v42-hero-mobile.mp4', wideAmbient: '/videos/ask101-yunkai-v42-hero-wide.mp4',
+      film: '/videos/ask101-yunkai-v42-showcase-21s.mp4', filmTitle: c.askFilm,
       visit: c.askVisit, url: 'https://ask101.tw/', task: c.askTask, taskUrl: 'https://ask101.tw/divination',
     },
     {
@@ -150,7 +150,7 @@ export default function StudioHome({ locale = 'zh' }: { locale?: Locale }) {
         {products.map((product) => (
           <CinemaChapter key={product.id} product={product} chapterLabel={c.chapter}
             filmLabel={c.filmLabel} closeLabel={c.filmClose} fallbackLabel={c.filmFallback}
-            pauseLabel={c.filmPause} playLabel={c.filmPlay} secondsLabel={c.filmSeconds} />
+            pauseLabel={c.filmPause} playLabel={c.filmPlay} secondsLabel={product.id === 'ask101' ? c.askFilmSeconds : c.filmSeconds} />
         ))}
       </section>
       <div className={styles.shell}>
