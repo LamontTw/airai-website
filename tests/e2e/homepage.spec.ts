@@ -65,6 +65,7 @@ test.describe('AIRAI cinematic homepage', () => {
       await expect(screening.locator('video')).toHaveAttribute('controls', '');
       await expect(chapter.locator('video[data-ambient]')).toHaveCount(0);
       await expect.poll(() => screening.locator('video').evaluate((v: HTMLVideoElement) => v.duration)).toBeGreaterThan(59);
+      await expect.poll(() => screening.locator('video').evaluate((v: HTMLVideoElement) => !v.paused && !v.muted && v.currentTime > 0.15)).toBe(true);
       await screening.getByRole('button', { name: '關閉影片' }).click();
       await expect(page.locator('video[data-full-film]')).toHaveCount(0);
       await expect(chapter.getByRole('button', { name, exact: true })).toBeFocused();

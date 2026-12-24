@@ -108,7 +108,7 @@ export function studioMetadata(locale: Locale): Metadata {
   };
 }
 
-const Arrow = () => <span aria-hidden="true">↗</span>;
+const Arrow = () => <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5 4h7v7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 
 export default function StudioHome({ locale = 'zh' }: { locale?: Locale }) {
   const c = copy[locale];

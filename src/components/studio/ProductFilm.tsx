@@ -3,6 +3,9 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import styles from './studio.module.css';
 
+const ArrowIcon = () => <svg aria-hidden="true" width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 12 12 4M5 4h7v7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const PlayIcon = () => <svg aria-hidden="true" width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><path d="M2 1 11 6 2 11Z" /></svg>;
+
 type Product = {
   id: string; index: string; brand: string; title: string; line: string; description: string;
   poster: string; ambient: string; wideAmbient?: string; film: string; filmTitle: string;
@@ -121,10 +124,10 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
         <h2 id={titleId} className={styles.chapterTitle}>{product.brand}<span className={styles.srOnly}>{product.title !== product.brand ? ' ' + product.title.replace(product.brand, '').trim() : ''}</span></h2>
         <p className={styles.chapterLine}>{product.line}</p>
         <div className={styles.chapterActions}>
-          <a href={product.url} className={styles.visit}>{product.visit} <span aria-hidden="true">↗</span></a>
+          <a href={product.url} className={styles.visit}>{product.visit} <ArrowIcon /></a>
           <button type="button" ref={trigger} className={styles.filmTrigger} onClick={openFilm}
             aria-label={product.title + ' · ' + filmLabel} aria-expanded={full}>
-            <span aria-hidden="true" className={styles.playIcon}>▶</span>{filmLabel}<span className={styles.filmDuration}>· {secondsLabel}</span>
+            <span className={styles.playIcon}><PlayIcon /></span>{filmLabel}<span className={styles.filmDuration}>· {secondsLabel}</span>
           </button>
         </div>
         <p className={styles.srOnly}>{product.description}</p>
@@ -133,7 +136,7 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
         <div className={styles.filmMeta}>
           <div><p>{product.filmTitle}</p><span>BRAND FILM / {product.index}</span></div>
           <button type="button" className={styles.ambientToggle} aria-label={shouldPlay && !autoplayBlocked ? pauseLabel : playLabel}
-            onClick={toggleAmbient}><span aria-hidden="true">{shouldPlay && !autoplayBlocked ? 'Ⅱ' : '▶'}</span></button>
+            onClick={toggleAmbient}>{shouldPlay && !autoplayBlocked ? <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><rect x="3" y="2" width="2.8" height="10" rx=".5"/><rect x="8.2" y="2" width="2.8" height="10" rx=".5"/></svg> : <PlayIcon />}</button>
         </div>
       )}
       {full && (
@@ -144,7 +147,7 @@ export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fa
           </div>
           <video key={product.film} ref={fullVideo} data-full-film={product.id}
             src={product.film} className={styles.fullVideo} controls autoPlay playsInline preload="metadata" />
-          <a href={product.film} target="_blank" rel="noopener noreferrer" className={styles.filmFallback}>{fallbackLabel} ↗</a>
+          <a href={product.film} target="_blank" rel="noopener noreferrer" className={styles.filmFallback}>{fallbackLabel} <ArrowIcon /></a>
         </div>
       )}
     </article>

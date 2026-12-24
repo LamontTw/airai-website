@@ -39,7 +39,7 @@
 .visit,.filmTrigger { display:inline-flex; align-items:center; gap:15px; min-height:44px; padding:7px 0; color:var(--ink); text-decoration:none; font-size:14px; font-weight:500; background:transparent; cursor:pointer; }
 .visit { border-bottom:1px solid #fff9; }
 .filmTrigger { border:0; gap:9px; }
-.playIcon { font-size:11px; color:#f8e8c7; }
+.playIcon { display:flex; align-items:center; font-size:11px; color:#f8e8c7; }
 .filmDuration { color:#e4dcd0; font-size:12px; white-space:nowrap; }
 .filmMeta { position:absolute; right:5.2vw; bottom:9vh; display:flex; gap:20px; align-items:flex-end; text-align:right; }
 .filmMeta p { font-family:"Noto Serif TC","Songti TC",serif; font-size:clamp(18px,1.65vw,24px); font-weight:500; color:var(--ink); margin-bottom:2px; }
@@ -54,7 +54,7 @@
 .filmClose { border:1px solid #ffffff55; background:#1c1d21; color:white; font-size:20px; padding:5px 12px; min-height:44px; cursor:pointer; display:flex; align-items:center; gap:8px; }
 .filmClose span { font-size:13px; }
 .fullVideo { display:block; width:auto; height:auto; max-width:100%; max-height:calc(100svh - 140px); max-height:min(calc(100svh - 140px),100%); aspect-ratio:9/16; object-fit:contain; background:#000; }
-.filmFallback { color:#e8d8b8; text-decoration:underline; font-size:12px; text-underline-offset:3px; }
+.filmFallback { display:inline-flex; align-items:center; gap:6px; color:#e8d8b8; text-decoration:underline; font-size:12px; text-underline-offset:3px; }
 .shell { max-width:1440px; margin:0 auto; padding:0 5.2vw; }
 .about { scroll-margin-top:100px; padding:84px 0 50px; border-bottom:1px solid var(--line); }
 .sectionHeading { display:flex; align-items:center; gap:15px; margin-bottom:20px; }
@@ -62,7 +62,7 @@
 .sectionHeading > span { font-size:10px; letter-spacing:.18em; color:#c9b894; white-space:nowrap; }
 .sectionHeading::after { height:1px; content:''; background:var(--line); flex:1; }
 .productProof { display:flex; flex-wrap:wrap; gap:16px 28px; margin:20px 0 0; font-size:14px; }
-.productProof a { color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
+.productProof a { display:inline-flex; align-items:center; gap:7px; color:var(--accent); text-decoration:underline; text-underline-offset:4px; }
 .aboutText { color:var(--sub); font-size:clamp(16px,1.4vw,20px); line-height:1.85; max-width:870px; }
 .approachLabel { color:#b3a68f; font-size:12px; margin:32px 0 12px; }
 .approach { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px; }
