@@ -1,9 +1,8 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import type { Metadata } from 'next';
 import { siteConfig } from '@/lib/seo';
 import styles from './studio.module.css';
-import { ProductFilm } from './ProductFilm';
+import { CinemaChapter } from './ProductFilm';
 
 type Locale = 'zh' | 'en' | 'ja';
 
@@ -14,7 +13,7 @@ const copy = {
     navProducts: '產品', navAbout: '關於 AIRAI', navContact: '聯絡',
     headline: 'AI 產品與數位體驗',
     intro: '讓 AI 技術、內容與互動設計，成為可直接體驗的產品。',
-    filmLabel: '觀看品牌影片', filmClose: '關閉影片', filmFallback: '另開影片',
+    filmLabel: '完整放映', filmClose: '關閉影片', filmFallback: '另開影片', filmPause: '暫停背景影片', filmPlay: '播放背景影片', filmSeconds: '60 秒', askLine: '查籤詩・探索易經', tarotLine: '每日抽牌・查閱塔羅牌義', askFilm: '雲開殿', tarotFilm: '月亮、星星、太陽', chapter: '作品',
     explore: '探索產品', products: '產品', productsLabel: 'OUR PRODUCTS',
     askTitle: 'Ask101 問問', askCategory: '東方文化與 AI 解讀',
     askDesc: '觀音靈籤、月老靈籤、易經卜卦與籤詩百科，讓文化知識透過互動方式更容易探索。',
@@ -40,7 +39,7 @@ const copy = {
     navProducts: 'Products', navAbout: 'About AIRAI', navContact: 'Contact',
     headline: 'AI products & digital experiences.',
     intro: 'Bringing AI, content, and interaction design together in products you can experience.',
-    filmLabel: 'Watch brand film', filmClose: 'Close film', filmFallback: 'Open video separately',
+    filmLabel: 'Watch the film', filmClose: 'Close film', filmFallback: 'Open video separately', filmPause: 'Pause background video', filmPlay: 'Play background video', filmSeconds: '60 sec', askLine: 'Fortune poems & the I Ching', tarotLine: 'Daily tarot & card meanings', askFilm: 'Temple of Clearing Clouds', tarotFilm: 'Moon, Stars, Sun', chapter: 'PRODUCT',
     explore: 'Explore products', products: 'Products', productsLabel: 'OUR PRODUCTS',
     askTitle: 'Ask101', askCategory: 'Eastern culture & AI-assisted interpretation',
     askDesc: 'Explore traditional fortune poems, the I Ching, and a searchable cultural knowledge library.',
@@ -66,7 +65,7 @@ const copy = {
     navProducts: 'プロダクト', navAbout: 'AIRAIについて', navContact: 'お問い合わせ',
     headline: 'AIプロダクトとデジタル体験',
     intro: 'AI技術、コンテンツ、インタラクションデザインを、実際に体験できるプロダクトへ。',
-    filmLabel: 'ブランド映像を見る', filmClose: '映像を閉じる', filmFallback: '別画面で再生',
+    filmLabel: 'ブランド映像を見る', filmClose: '映像を閉じる', filmFallback: '別画面で再生', filmPause: '背景映像を停止', filmPlay: '背景映像を再生', filmSeconds: '60秒', askLine: '籤詩を調べる・易経を探る', tarotLine: '毎日のタロット・カードの意味', askFilm: '雲開殿', tarotFilm: '月・星・太陽', chapter: '作品',
     explore: 'プロダクトを見る', products: 'プロダクト', productsLabel: 'OUR PRODUCTS',
     askTitle: 'Ask101', askCategory: '東洋文化とAIによる解釈',
     askDesc: 'おみくじ、易経、籤詩の知識ライブラリを通して東洋文化を探求できます。',
@@ -116,74 +115,49 @@ export default function StudioHome({ locale = 'zh' }: { locale?: Locale }) {
   const prefix = locale === 'zh' ? '' : '/' + locale;
   const products = [
     {
-      title: c.askTitle, category: c.askCategory, desc: c.askDesc,
-      image: '/images/products/ask101-home.jpg', width: 1348, height: 926, alt: c.askAlt,
+      id: 'ask101', index: '01', brand: 'Ask101', title: c.askTitle, line: c.askLine, description: c.askDesc,
+      poster: '/images/films/ask101-poster.jpg',
+      ambient: '/videos/ask101-ambient.mp4',
+      film: '/videos/ask101-yunkai-rain-web.mp4', filmTitle: c.askFilm,
       visit: c.askVisit, url: 'https://ask101.tw/', task: c.askTask, taskUrl: 'https://ask101.tw/divination',
-      domain: 'ask101.tw', index: '01', film: '/videos/ask101-yunkai-rain-web.mp4',
     },
     {
-      title: c.tarotTitle, category: c.tarotCategory, desc: c.tarotDesc,
-      image: '/images/products/tarotell-home.jpg', width: 1353, height: 929, alt: c.tarotAlt,
+      id: 'tarotell', index: '02', brand: 'TaroTell', title: c.tarotTitle, line: c.tarotLine, description: c.tarotDesc,
+      poster: '/images/films/tarotell-poster.jpg',
+      ambient: '/videos/tarotell-ambient.mp4', wideAmbient: '/videos/tarotell-ambient-wide.mp4',
+      film: '/videos/tarotell-moon-star-sun-web.mp4', filmTitle: c.tarotFilm,
       visit: c.tarotVisit, url: 'https://tarotell.tw/', task: c.tarotTask, taskUrl: 'https://tarotell.tw/daily',
-      domain: 'tarotell.tw', index: '02', film: '/videos/tarotell-moon-star-sun-web.mp4',
     },
   ];
   return (
     <main className={styles.studio} lang={locale === 'zh' ? 'zh-Hant' : locale}>
+      <header className={styles.header}>
+        <Link href={prefix || '/'} className={styles.wordmark} aria-label="AIRAI">AIRAI</Link>
+        <h1 className={styles.identity}>{c.headline}</h1>
+        <nav className={styles.nav} aria-label={locale === 'zh' ? '主選單' : locale === 'ja' ? 'メインメニュー' : 'Main navigation'}>
+          <a href="#ask101">Ask101</a>
+          <a href="#tarotell">TaroTell</a>
+          <a className={styles.navAbout} href="#about">{c.navAbout}</a>
+          <a className={styles.navAbout} href="#contact">{c.navContact}</a>
+        </nav>
+        <div className={styles.languages} aria-label="Language">
+          {([['zh', '/', '中'], ['en', '/en', 'EN'], ['ja', '/ja', '日']] as const).map(([lang, href, label]) => (
+            <a key={lang} href={href + '?lang=' + lang} hrefLang={lang === 'zh' ? 'zh-TW' : lang} aria-current={lang === locale ? 'page' : undefined}>{label}</a>
+          ))}
+        </div>
+      </header>
+      <section id="products" className={styles.chapters} aria-label={c.products}>
+        {products.map((product) => (
+          <CinemaChapter key={product.id} product={product} chapterLabel={c.chapter}
+            filmLabel={c.filmLabel} closeLabel={c.filmClose} fallbackLabel={c.filmFallback}
+            pauseLabel={c.filmPause} playLabel={c.filmPlay} secondsLabel={c.filmSeconds} />
+        ))}
+      </section>
       <div className={styles.shell}>
-        <header className={styles.header}>
-          <Link href={prefix || '/'} className={styles.wordmark} aria-label="AIRAI">AIR<span>A</span>I<span className={styles.markDot}>.</span></Link>
-          <nav className={styles.nav} aria-label={locale === 'zh' ? '主選單' : locale === 'ja' ? 'メインメニュー' : 'Main navigation'}>
-            <a href="#products">{c.navProducts}</a>
-            <a href="#about">{c.navAbout}</a>
-            <a href="#contact">{c.navContact}</a>
-          </nav>
-          <div className={styles.languages} aria-label="Language">
-            {([['zh', '/', '中'], ['en', '/en', 'EN'], ['ja', '/ja', '日']] as const).map(([lang, href, label]) => (
-              <a key={lang} href={href + '?lang=' + lang} hrefLang={lang === 'zh' ? 'zh-TW' : lang} aria-current={lang === locale ? 'page' : undefined}>{label}</a>
-            ))}
-          </div>
-        </header>
-
-        <section className={styles.hero}>
-          <div className={styles.heroCopy}>
-            <h1>{c.headline}</h1>
-            <p>{c.intro}</p>
-          </div>
-          <a className={styles.primary} href="#products">{c.explore} <span aria-hidden="true">→</span></a>
-        </section>
-
-        <section id="products" className={styles.products}>
-          <div className={styles.sectionHeading}>
-            <h2><i aria-hidden="true" />{c.products}</h2><span>{c.productsLabel}</span>
-          </div>
-          <div className={styles.productGrid}>
-            {products.map((product, index) => (
-              <article className={styles.product} key={product.domain}>
-                <div className={styles.productMedia}>
-                <a className={styles.productVisual} href={product.url} aria-label={product.visit}>
-                  <div className={styles.frameTop}><span className={styles.frameDots} aria-hidden="true">•••</span><span>{product.domain}</span><span className={styles.frameArrow} aria-hidden="true">↗</span></div>
-                  <Image src={product.image} alt={product.alt} width={product.width} height={product.height} priority={index === 0} unoptimized sizes="(max-width: 700px) 100vw, 50vw" className={styles.productImage} />
-                </a>
-                  <ProductFilm title={product.title} src={product.film} label={c.filmLabel} closeLabel={c.filmClose} downloadLabel={c.filmFallback} />
-                </div>
-                <div className={styles.productInfo}>
-                  <div className={styles.productTitle}><h3>{product.title}</h3><span>{product.index} / PRODUCT</span></div>
-                  <p className={styles.category}>{product.category}</p>
-                  <p className={styles.description}>{product.desc}</p>
-                  <div className={styles.productActions}>
-                    <a className={styles.visit} href={product.url}>{product.visit} <Arrow /></a>
-                    <a className={styles.task} href={product.taskUrl}>{product.task} <Arrow /></a>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
-
         <section id="about" className={styles.about}>
           <div className={styles.sectionHeading}><h2><i aria-hidden="true" />{c.about}</h2><span>ABOUT</span></div>
           <p className={styles.aboutText}>{c.aboutText}</p>
+          <div className={styles.productProof}>{products.map(product => <a key={product.id} href={product.taskUrl}>{product.brand} · {product.task} <Arrow /></a>)}</div>
           <p className={styles.approachLabel}>{c.approach}</p>
           <div className={styles.approach}>
             {[[c.principleOne,c.detailOne],[c.principleTwo,c.detailTwo],[c.principleThree,c.detailThree]].map(([title,detail],i)=>

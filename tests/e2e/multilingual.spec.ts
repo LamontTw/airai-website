@@ -10,8 +10,8 @@ test.describe('多語言功能測試', () => {
     test(`Studio homepage and archive links: ${route}`, async ({ page }) => {
       await page.goto(route);
       await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
-      await expect(page.locator('a[href="https://ask101.tw/"]')).toHaveCount(2);
-      await expect(page.locator('a[href="https://tarotell.tw/"]')).toHaveCount(2);
+      await expect(page.locator('a[href="https://ask101.tw/"]')).toHaveCount(1);
+      await expect(page.locator('a[href="https://tarotell.tw/"]')).toHaveCount(1);
       await expect(page.locator(`a[href="${announcement}"]`).first()).toBeVisible();
       await expect(page.locator('a[href="/en?lang=en"][hreflang="en"]')).toBeVisible();
       await expect(page.locator('a[href="/ja?lang=ja"][hreflang="ja"]')).toBeVisible();

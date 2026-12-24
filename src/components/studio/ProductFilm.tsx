@@ -1,54 +1,152 @@
 'use client';
 
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import styles from './studio.module.css';
 
+type Product = {
+  id: string; index: string; brand: string; title: string; line: string; description: string;
+  poster: string; ambient: string; wideAmbient?: string; film: string; filmTitle: string;
+  visit: string; url: string; task: string; taskUrl: string;
+};
 type Props = {
-  title: string;
-  src: string;
-  label: string;
-  closeLabel: string;
-  downloadLabel: string;
+  product: Product; chapterLabel: string; filmLabel: string; closeLabel: string;
+  fallbackLabel: string; pauseLabel: string; playLabel: string; secondsLabel: string;
 };
 
-export function ProductFilm({ title, src, label, closeLabel, downloadLabel }: Props) {
+export function CinemaChapter({ product, chapterLabel, filmLabel, closeLabel, fallbackLabel, pauseLabel, playLabel, secondsLabel }: Props) {
   const titleId = useId();
+  const section = useRef<HTMLElement>(null);
+  const ambientVideo = useRef<HTMLVideoElement>(null);
+  const fullVideo = useRef<HTMLVideoElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [open, setOpen] = useState(false);
+  const close = useRef<HTMLButtonElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [pageVisible, setPageVisible] = useState(true);
+  const [allowMotion, setAllowMotion] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [requestedMotion, setRequestedMotion] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [autoplayBlocked, setAutoplayBlocked] = useState(false);
+  const [full, setFull] = useState(false);
+  const [wide, setWide] = useState(false);
 
-  function showFilm() {
-    const el = dialog.current;
-    if (!el || el.open) return;
-    setOpen(true);
-    el.showModal();
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const desktop = window.matchMedia('(min-width: 900px) and (orientation: landscape)');
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const updateMotion = () => setAllowMotion(!motion.matches && !connection?.saveData);
+    const updateWide = () => setWide(desktop.matches);
+    const updatePage = () => setPageVisible(document.visibilityState === 'visible');
+    updateMotion(); updateWide(); updatePage();
+    motion.addEventListener('change', updateMotion);
+    desktop.addEventListener('change', updateWide);
+    document.addEventListener('visibilitychange', updatePage);
+    const observer = new IntersectionObserver((entries) => {
+      setVisible(entries[0]?.intersectionRatio >= 0.55);
+    }, { threshold: [0, 0.55, 1] });
+    if (section.current) observer.observe(section.current);
+    return () => {
+      observer.disconnect(); motion.removeEventListener('change', updateMotion);
+      desktop.removeEventListener('change', updateWide);
+      document.removeEventListener('visibilitychange', updatePage);
+    };
+  }, []);
+
+  const permitted = allowMotion || requestedMotion;
+  const shouldPlay = permitted && visible && pageVisible && !paused && !full;
+  const ambientSrc = wide && product.wideAmbient ? product.wideAmbient : product.ambient;
+
+  useEffect(() => {
+    if (shouldPlay) setLoaded(true);
+  }, [shouldPlay]);
+  useEffect(() => {
+    setStarted(false);
+  }, [ambientSrc, loaded]);
+  useEffect(() => {
+    const video = ambientVideo.current;
+    if (!video) return;
+    if (shouldPlay) {
+      video.muted = true;
+      video.play().catch(() => { setStarted(false); setAutoplayBlocked(true); });
+    } else video.pause();
+  }, [shouldPlay, loaded, ambientSrc]);
+  useEffect(() => {
+    if (!visible || !pageVisible) fullVideo.current?.pause();
+  }, [visible, pageVisible]);
+
+  function openFilm() {
+    ambientVideo.current?.pause();
+    setFull(true);
+    section.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }
+  function closeFilm() {
+    fullVideo.current?.pause();
+    setStarted(false);
+    setFull(false);
+    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+  }
+  useEffect(() => {
+    if (full) close.current?.focus({ preventScroll: true });
+  }, [full]);
 
-  function onClose() {
-    setOpen(false);
-    trigger.current?.focus();
+  function toggleAmbient() {
+    if (autoplayBlocked && ambientVideo.current) {
+      setAutoplayBlocked(false);
+      ambientVideo.current.play().catch(() => setAutoplayBlocked(true));
+      return;
+    }
+    if (!permitted) { setRequestedMotion(true); setPaused(false); }
+    else setPaused(p => !p);
   }
 
   return (
-    <>
-      <button ref={trigger} className={styles.filmTrigger} onClick={showFilm}
-        aria-label={title + ' · ' + label} aria-haspopup="dialog" type="button">
-        <span className={styles.playIcon} aria-hidden="true">▶</span>
-        <span>{label}</span><span className={styles.filmDuration}>1:00</span>
-      </button>
-      <dialog ref={dialog} className={styles.filmDialog} onClose={onClose} aria-labelledby={titleId}>
-        <div className={styles.filmHeader}>
-          <h3 id={titleId}>{title} · {label}</h3>
-          <button type="button" className={styles.filmClose} aria-label={closeLabel}
-            onClick={() => dialog.current?.close()}>×</button>
-        </div>
-        {open && (
-          <div className={styles.filmBody}>
-            <video src={src} className={styles.filmVideo} controls autoPlay playsInline preload="metadata" />
-            <a href={src} target="_blank" rel="noopener noreferrer" className={styles.filmFallback}>{downloadLabel} ↗</a>
-          </div>
+    <article id={product.id} ref={section}
+      className={`${styles.chapter} ${product.id === 'tarotell' ? styles.tarotChapter : styles.askChapter}`}
+      aria-labelledby={titleId} onKeyDown={e => { if (e.key === 'Escape' && full) closeFilm(); }}>
+      {/* The poster is always present. Ambient media is silent and only mounted once the chapter enters view. */}
+      <div className={styles.cinemaBackdrop} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.poster} src={product.poster} alt="" loading={product.index === '01' ? 'eager' : 'lazy'} fetchPriority={product.index === '01' ? 'high' : 'low'} />
+        {loaded && permitted && !full && (
+          <video ref={ambientVideo} key={ambientSrc} src={ambientSrc}
+            className={`${styles.ambientVideo} ${started ? styles.ambientReady : ''}`}
+            muted loop playsInline preload="none" tabIndex={-1}
+            data-ambient={product.id} onPlaying={() => { setStarted(true); setAutoplayBlocked(false); }} onError={() => setStarted(false)} />
         )}
-      </dialog>
-    </>
+      </div>
+      <div className={styles.scrim} aria-hidden="true" />
+      <div className={styles.chapterCopy} hidden={full}>
+        <p className={styles.kicker}><span aria-hidden="true" />{product.index} / {chapterLabel}</p>
+        <h2 id={titleId} className={styles.chapterTitle}>{product.brand}<span className={styles.srOnly}>{product.title !== product.brand ? ' ' + product.title.replace(product.brand, '').trim() : ''}</span></h2>
+        <p className={styles.chapterLine}>{product.line}</p>
+        <div className={styles.chapterActions}>
+          <a href={product.url} className={styles.visit}>{product.visit} <span aria-hidden="true">↗</span></a>
+          <button type="button" ref={trigger} className={styles.filmTrigger} onClick={openFilm}
+            aria-label={product.title + ' · ' + filmLabel} aria-expanded={full}>
+            <span aria-hidden="true" className={styles.playIcon}>▶</span>{filmLabel}<span className={styles.filmDuration}>· {secondsLabel}</span>
+          </button>
+        </div>
+        <p className={styles.srOnly}>{product.description}</p>
+      </div>
+      {!full && (
+        <div className={styles.filmMeta}>
+          <div><p>{product.filmTitle}</p><span>BRAND FILM / {product.index}</span></div>
+          <button type="button" className={styles.ambientToggle} aria-label={shouldPlay && !autoplayBlocked ? pauseLabel : playLabel}
+            onClick={toggleAmbient}><span aria-hidden="true">{shouldPlay && !autoplayBlocked ? 'Ⅱ' : '▶'}</span></button>
+        </div>
+      )}
+      {full && (
+        <div className={styles.screening} data-screening={product.id} role="region" aria-label={product.title + ' · ' + filmLabel}>
+          <div className={styles.screeningTop}>
+            <p>{product.filmTitle} <span>· {secondsLabel}</span></p>
+            <button ref={close} type="button" onClick={closeFilm} className={styles.filmClose} aria-label={closeLabel}>× <span>{closeLabel}</span></button>
+          </div>
+          <video key={product.film} ref={fullVideo} data-full-film={product.id}
+            src={product.film} className={styles.fullVideo} controls autoPlay playsInline preload="metadata" />
+          <a href={product.film} target="_blank" rel="noopener noreferrer" className={styles.filmFallback}>{fallbackLabel} ↗</a>
+        </div>
+      )}
+    </article>
   );
 }
