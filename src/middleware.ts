@@ -42,6 +42,22 @@ function getPreferredLocale(request: NextRequest): string {
 export function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
 
+  // A deliberate homepage language switch takes precedence over inference.
+  // Use a full navigation to avoid Next Link prefetch mutating the preference.
+  const explicitLocale = request.nextUrl.searchParams.get('lang')
+  const localeHome = explicitLocale === 'zh' ? '/' : `/${explicitLocale}`
+  if (explicitLocale && locales.includes(explicitLocale) && pathname === localeHome) {
+    const url = request.nextUrl.clone()
+    url.searchParams.delete('lang')
+    const response = NextResponse.redirect(url)
+    response.cookies.set('airai_locale', explicitLocale, {
+      path: '/', sameSite: 'lax', httpOnly: true, secure: request.nextUrl.protocol === 'https:',
+      maxAge: 60 * 60 * 24 * 365,
+    })
+    response.headers.set('Cache-Control', 'private, no-store')
+    return response
+  }
+
   // 檢查路徑是否已經包含支援的語言
   const pathnameLocale = getPathnameLocale(pathname)
 
@@ -53,6 +69,20 @@ export function middleware(request: NextRequest) {
   // 如果是靜態資源，直接通過
   if (pathname.includes('.') || pathname.startsWith('/_next/') || pathname.startsWith('/api/')) {
     return NextResponse.next()
+  }
+
+  const savedLocale = request.cookies.get('airai_locale')?.value
+  if (savedLocale && locales.includes(savedLocale)) {
+    // Explicit Chinese selection also keeps Chinese policy/archive links usable.
+    if (savedLocale === 'zh') return NextResponse.next()
+    if (pathname === '/') {
+      const url = request.nextUrl.clone()
+      url.pathname = `/${savedLocale}`
+      const response = NextResponse.redirect(url)
+      response.headers.set('Cache-Control', 'private, no-store')
+      return response
+    }
+    // Keep existing behavior for legacy routes and explicit prefixed links.
   }
 
   // 對於根路徑和其他沒有語言前綴的路徑

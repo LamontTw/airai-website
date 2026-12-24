@@ -1,44 +1,31 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('多語言功能測試', () => {
-  test('中文版頁面應該正確顯示', async ({ page }) => {
-    await page.goto('/');
+  test.use({ locale: 'zh-TW' });
+  for (const [route, heading, announcement] of [
+    ['/', '讓文化知識，走進日常探索。', '/announcement'],
+    ['/en', 'Cultural knowledge. New ways to explore.', '/en/announcement'],
+    ['/ja', '文化の知恵を、日々の探索へ。', '/ja/announcement'],
+  ] as const) {
+    test(`Studio homepage and archive links: ${route}`, async ({ page }) => {
+      await page.goto(route);
+      await expect(page.getByRole('heading', { level: 1 })).toContainText(heading);
+      await expect(page.locator('a[href="https://ask101.tw/"]')).toHaveCount(1);
+      await expect(page.locator('a[href="https://tarotell.tw/"]')).toHaveCount(1);
+      await expect(page.locator(`a[href="${announcement}"]`).first()).toBeVisible();
+      await expect(page.locator('a[href="/en?lang=en"][hreflang="en"]')).toBeVisible();
+      await expect(page.locator('a[href="/ja?lang=ja"][hreflang="ja"]')).toBeVisible();
+    });
+  }
 
-    // 檢查中文導航
-    await expect(page.getByRole('link', { name: '首頁' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '關於我們' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '服務項目' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '成功案例' })).toBeVisible();
-    // 結束營運後導覽列改為「結束營運說明」
-    await expect(
-      page.getByRole('link', { name: '結束營運說明' }).first()
-    ).toBeVisible();
-  });
-
-  test('英文版頁面應該正確顯示', async ({ page }) => {
-    await page.goto('/en');
-
-    // 檢查英文導航
-    await expect(page.getByRole('link', { name: 'Home' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'About Us' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Services' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Case Studies' })).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: 'Closure Notice' }).first()
-    ).toBeVisible();
-  });
-
-  test('日文版頁面應該正確顯示', async ({ page }) => {
-    await page.goto('/ja');
-
-    // 檢查日文導航
-    await expect(page.getByRole('link', { name: 'ホーム' })).toBeVisible();
-    await expect(page.getByRole('link', { name: '私たちについて' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'サービス' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'ケーススタディ' })).toBeVisible();
-    await expect(
-      page.getByRole('link', { name: '営業終了のお知らせ' }).first()
-    ).toBeVisible();
+  test('三語首頁與搜尋／分享 metadata 不出現團隊規模或地域定位', async ({ page }) => {
+    const rejected = /一人|獨立產品工作室|個人開發者|台灣・|台灣｜|solo|one[- ]person|independent product studio|Taiwan|独立系|台湾|一人で/i;
+    for (const route of ['/', '/en', '/ja']) {
+      await page.goto(route);
+      const visible = await page.locator('main').innerText();
+      const meta = await page.locator('meta[name="description"], meta[name="keywords"], meta[property^="og:"], meta[name^="twitter:"]').evaluateAll(nodes => nodes.map(n => n.getAttribute('content') || '').join(' '));
+      expect([visible, await page.title(), meta].join(' ')).not.toMatch(rejected);
+    }
   });
 
   test('英文版子頁面路由應該正確', async ({ page }) => {
@@ -94,7 +81,7 @@ test.describe('多語言功能測試', () => {
     await page.goto('/');
     await expect(page).toHaveTitle(/AIRAI/);
     const zhDescription = await page.locator('meta[name="description"]').getAttribute('content');
-    expect(zhDescription).toContain('智流科技');
+    expect(zhDescription).toContain('AIRAI');
     
     // 英文版 SEO
     await page.goto('/en');
@@ -126,26 +113,37 @@ test.describe('多語言功能測試', () => {
     expect(canonical).toContain('/announcement');
   });
 
-  test('Footer 內容應該根據語言正確顯示', async ({ page }) => {
-    // 中文 Footer
-    await page.goto('/');
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect(page.getByText('智流科技')).toBeVisible();
-    await expect(page.getByText('服務項目')).toBeVisible();
-    await expect(page.getByText('快速連結')).toBeVisible();
-    
-    // 英文 Footer
-    await page.goto('/en');
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect(page.getByText('AIRAI')).toBeVisible();
-    await expect(page.getByText('Services')).toBeVisible();
-    await expect(page.getByText('Quick Links')).toBeVisible();
-    
-    // 日文 Footer
-    await page.goto('/ja');
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect(page.getByText('AIRAI')).toBeVisible();
-    await expect(page.getByText('サービス')).toBeVisible();
-    await expect(page.getByText('クイックリンク')).toBeVisible();
+  test('footer preserves language-specific archives', async ({ page }) => {
+    for (const prefix of ['', '/en', '/ja']) {
+      await page.goto(prefix || '/');
+      await expect(page.locator('footer')).toContainText('AIRAI');
+      await expect(page.locator(`footer a[href="${prefix}/privacy"]`)).toBeVisible();
+      await expect(page.locator(`footer a[href="${prefix}/terms"]`)).toBeVisible();
+    }
   });
-}); 
+});
+
+
+test.describe('explicit homepage language selection', () => {
+  test.use({ locale: 'en-US' });
+
+  test('switches to Chinese and preserves it after reload and archive navigation', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL('/en');
+    await page.getByRole('link', { name: '中', exact: true }).click();
+    await expect(page).toHaveURL('/');
+    await expect(page.locator('main h1')).toHaveText('讓文化知識，走進日常探索。');
+    await page.reload();
+    await expect(page.locator('main h1')).toHaveText('讓文化知識，走進日常探索。');
+    await page.locator('footer a[href="/privacy"]').click();
+    await expect(page).toHaveURL('/privacy');
+    await page.goto('/');
+    await expect(page.locator('main h1')).toHaveText('讓文化知識，走進日常探索。');
+    await page.getByRole('link', { name: '日', exact: true }).click();
+    await expect(page).toHaveURL('/ja');
+    await page.goto('/');
+    await expect(page).toHaveURL('/ja');
+    await page.getByRole('link', { name: 'EN', exact: true }).click();
+    await expect(page).toHaveURL('/en');
+  });
+});

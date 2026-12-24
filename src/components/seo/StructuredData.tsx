@@ -8,31 +8,11 @@ export function OrganizationSchema({ customData }: OrganizationSchemaProps) {
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
-    "name": siteConfig.company.name,
-    "description": siteConfig.company.description,
+    "name": siteConfig.name,
+    "description": siteConfig.description,
     "url": siteConfig.url,
     "logo": `${siteConfig.url}/images/logo-full.png`,
-    "image": `${siteConfig.url}/images/logo-full.png`,
     "email": siteConfig.company.email,
-    "address": {
-      "@type": "PostalAddress",
-      "streetAddress": "倉後街26號",
-      "addressLocality": "板橋區",
-      "addressRegion": "新北市",
-      "addressCountry": "TW"
-    },
-    "sameAs": [
-      siteConfig.social.linkedin,
-      siteConfig.social.twitter,
-      siteConfig.social.facebook,
-      siteConfig.social.youtube
-    ],
-    "foundingDate": "2024",
-    "dissolutionDate": "2026-05",
-    "areaServed": {
-      "@type": "Country",
-      "name": "台灣"
-    },
     ...customData
   };
 
@@ -60,7 +40,7 @@ export function WebsiteSchema({ customData }: WebsiteSchemaProps) {
     "image": `${siteConfig.url}/images/logo-full.png`,
     "publisher": {
       "@type": "Organization",
-      "name": siteConfig.company.name,
+      "name": siteConfig.name,
       "logo": {
         "@type": "ImageObject",
         "url": `${siteConfig.url}/images/logo-full.png`
@@ -68,7 +48,7 @@ export function WebsiteSchema({ customData }: WebsiteSchemaProps) {
     },
     "mainEntity": {
       "@type": "Organization",
-      "name": siteConfig.company.name,
+      "name": siteConfig.name,
       "url": siteConfig.url
     },
     ...customData

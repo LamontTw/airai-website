@@ -1,0 +1,8 @@
+# Studio V4.2 — native Yunkai media (review preview)
+
+- The Ask101 temple hero uses the real existing Yunkai Three.js / GLB scene from the separate ask101-temple-a project, with a new camera and individually revised lighting, reflection, and material settings. Not an ImageGen still used as a video background.
+- The 6-second master was rendered natively at 3840×2160, 180 frames at 30 fps. It has an independently framed 1080×1920 portrait master, not a crop. The last 0.5 seconds ease back to the opening image for the loop. The offline masters are intentionally not part of the public web directory.
+- The 21-second silent brand film combines newly rendered native 4K temple footage with the project's existing, authorized native 4K roof, cloud and four character frames. It uses a 0.4-second dissolve returning from Guanyin to the temple; original films and project source remain unchanged.
+- Responsive AVIF 1440/2560 landscape and 720/1080 portrait first-frame posters, WebP fallback. The web ambient files are native-aspect 1920×1080 and 1080×1920, six seconds, under 2 MB each; the 1080p landscape showcase is 21 seconds, user-triggered only. TaroTell retains its existing chapter and full film.
+- Automatic Ask101 motion is deferred until after the poster has painted, then for 750ms, and only plays when visible and the network/OS conditions are suitable. Mobile unknown or slower connections, Save-Data and reduced-motion keep the still; the user can play manually. No automatic audio. No automatic download of the 21-second film or full 4K masters. The desktop poster does not run a mismatched CSS zoom.
+- Keep the protected owner-review preview separate from the production domain. Do not promote or merge without owner approval.

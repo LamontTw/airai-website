@@ -1,12 +1,14 @@
 // SEO配置文件
 export const siteConfig = {
-  name: "AIRAI - 智流科技",
-  title: "AIRAI 智流科技 - 結束營運說明",
-  description: "AIRAI（智流科技）已於 2026 年 5 月結束營運，團隊加入 Aiworks。本站保留過往的 AI 導入知識文章與資源，供企業參考。",
+  name: "AIRAI",
+  title: "AIRAI｜AI 產品與數位體驗",
+  description: "AIRAI 將 AI 技術、內容與互動設計結合，開發可直接體驗的數位產品。探索問問 Ask101 與 TaroTell。",
   keywords: [
     "AIRAI",
     "智流科技",
-    "結束營運",
+    "AI 產品",
+    "Ask101",
+    "TaroTell",
     "AI導入",
     "企業AI",
     "AI Agent",
@@ -24,13 +26,13 @@ export const siteConfig = {
   ogImage: "/images/logo-full.png",
   twitterHandle: "@airai_tw",
   author: {
-    name: "AIRAI Team",
+    name: "AIRAI",
     email: "contact@airai.tw",
     url: "https://airai.tw"
   },
   company: {
     name: "智流科技有限公司",
-    description: "智流科技有限公司（AIRAI），已於 2026 年 5 月結束營運。",
+    description: "AIRAI 過往的企業顧問和客製開發服務於 2026 年 5 月停止受理新案。",
     address: "新北市板橋區倉後街26號",
     email: "contact@airai.tw"
   },
@@ -84,7 +86,7 @@ export const defaultMetadata = {
   keywords: siteConfig.keywords,
   authors: [siteConfig.author],
   creator: siteConfig.author.name,
-  publisher: siteConfig.company.name,
+  publisher: siteConfig.name,
   formatDetection: {
     email: false,
     address: false,
